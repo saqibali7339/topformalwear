@@ -76,7 +76,7 @@ def foot(pre):
 <p style="margin-top:18px"><a class="btn light small" href="{PINTEREST}" target="_blank" rel="noopener">Follow on Pinterest</a></p></div>
 <div><h4>Categories</h4><ul>{cats}</ul></div>
 <div><h4>Explore</h4><ul><li><a href="{pre if pre else './'}">Home</a></li><li><a href="{pre}blog/">All Articles</a></li>
-<li><a href="{pre}about/">About Us</a></li><li><a href="{PINTEREST}" target="_blank" rel="noopener">Pinterest Boards</a></li></ul></div></div>
+<li><a href="{pre}about/">About Us</a></li><li><a href="{pre}privacy-policy/">Privacy Policy</a></li><li><a href="{pre}terms-of-service/">Terms of Service</a></li><li><a href="{PINTEREST}" target="_blank" rel="noopener">Pinterest Boards</a></li></ul></div></div>
 <div class="foot-bottom"><span>&copy; 2026 {BRAND} &middot; {DOMAIN}</span>
 <span>As an Amazon Associate we earn from qualifying purchases.</span></div></div></footer>
 <script src="{pre}assets/main.js?v=2"></script></body></html>"""
@@ -508,8 +508,39 @@ about=head(f"About {BRAND}","About Top Formal Wear, a Pinterest-first formal sty
 <h2>Affiliate disclosure</h2><p style="font-size:1.08rem;color:#43254a">As an Amazon Associate we earn from qualifying purchases made through links on this site, at no extra cost to you. Prices and availability change on Amazon, so always check the product page before buying.</p>
 </div></section></main>"""+foot("../")
 write("about/index.html",about)
+def legal(title,desc,path,eyebrow,h1,sections):
+    body="".join(f"<h2>{h}</h2>"+"".join(f"<p style=\"font-size:1.08rem;color:#43254a\">{p}</p>" for p in ps) for h,ps in sections)
+    return head(title,desc,path,"../")+f"""
+<main><div class="page-hero"><div class="wrap"><p class="eyebrow">{eyebrow}</p><h1>{h1}</h1>
+<p>Last updated: December 21, 2026</p></div></div>
+<section style="padding-top:20px"><div class="wrap" style="max-width:820px">{body}</div></section></main>"""+foot("../")
+privacy=legal(f"Privacy Policy | {BRAND}","Privacy Policy for Top Formal Wear: what data this site collects, Amazon affiliate links and third-party services.","/privacy-policy/","Privacy Policy","Your privacy, <em>plainly explained</em>",[
+ ("Who we are",[f"{BRAND} ({DOMAIN}) is a style blog that publishes formal wear guides with product picks. We do not sell products directly, take payments, or run user accounts on this site."]),
+ ("Information we collect",["We do not ask you to create an account, and this site has no contact or checkout forms, so we do not collect names, email addresses or payment details from visitors. Like most websites, our hosting provider may record standard server log data such as IP address, browser type, pages visited and timestamps for security and operation."]),
+ ("Cookies and affiliate links",["This site itself does not set advertising or analytics cookies. Product links on this site are Amazon affiliate links: when you click one, Amazon may place cookies on your device to track the referral, under Amazon's own privacy policy. As an Amazon Associate we earn from qualifying purchases made through those links, at no extra cost to you."]),
+ ("Third-party services",["Pages load fonts from Google Fonts and product images from Amazon, and link out to Pinterest and Amazon. Those services may collect data such as your IP address when content loads or when you visit them, under their own privacy policies. We do not control their data practices."]),
+ ("How information is used",["Any log data is used only to operate, secure and improve the site. We do not sell personal information."]),
+ ("Your choices",["You can block or delete cookies in your browser settings, including cookies set by Amazon after clicking an affiliate link. Blocking cookies does not stop you reading this site."]),
+ ("Children",["This site is intended for a general adult audience and is not directed at children."]),
+ ("Changes to this policy",["We may update this policy when the site changes. The date at the top shows the latest version."]),
+ ("Contact",[f"Questions about this policy can be sent to us through our <a class=\"inline\" href=\"{PINTEREST}\" target=\"_blank\" rel=\"noopener\">Pinterest profile</a>."]),
+])
+write("privacy-policy/index.html",privacy)
+terms=legal(f"Terms of Service | {BRAND}","Terms of Service for Top Formal Wear: using this site, Amazon affiliate disclosure and content rules.","/terms-of-service/","Terms of Service","Terms of <em>using this site</em>",[
+ ("Accepting these terms",[f"By using {DOMAIN} you agree to these terms. If you do not agree, please do not use the site."]),
+ ("What this site is",[f"{BRAND} publishes style guides and product roundups for information only. We are not the seller of any product shown. All purchases happen on Amazon or another retailer, under that retailer's terms, prices, shipping and returns policies."]),
+ ("Amazon affiliate disclosure",["As an Amazon Associate we earn from qualifying purchases made through links on this site, at no extra cost to you. Prices, availability, sizes and colours change on Amazon and may differ from anything described here, so always check the product page before buying."]),
+ ("Content accuracy",["We aim to keep guides accurate and helpful, but product details, sizing and availability can change without notice. Nothing on this site is a guarantee that a product will fit, suit an occasion, or remain in stock. Use your own judgment and check measurements and reviews before ordering."]),
+ ("Intellectual property",["The text and layout of this site belong to Top Formal Wear unless stated otherwise. Product names, brand names and product images belong to their respective owners and are shown for identification and review. Please do not copy our articles wholesale; short quotes with a link back are welcome."]),
+ ("Acceptable use",["Do not misuse the site, attempt to disrupt it, scrape it in a way that harms its operation, or use it for unlawful purposes."]),
+ ("External links",["Links to Amazon, Pinterest and other sites are provided for convenience. We are not responsible for the content, products or policies of external sites."]),
+ ("Limitation of liability",["This site is provided as-is, without warranties of any kind. To the fullest extent allowed by law, Top Formal Wear is not liable for losses arising from using the site or from purchases made through external retailers."]),
+ ("Changes to these terms",["We may update these terms when the site changes. The date at the top shows the latest version, and continued use of the site means you accept the updated terms."]),
+ ("Contact",[f"Questions about these terms can be sent to us through our <a class=\"inline\" href=\"{PINTEREST}\" target=\"_blank\" rel=\"noopener\">Pinterest profile</a>."]),
+])
+write("terms-of-service/index.html",terms)
 write("404.html",head(f"Page Not Found | {BRAND}","Page not found.","/404/","")+f'<main><div class="page-hero"><div class="wrap"><p class="eyebrow">404</p><h1>This dress <em>left the party</em></h1><p style="margin-top:30px"><a class="btn" href="blog/">Browse the Blog</a></p></div></div></main>'+foot(""))
-urls=["/","/blog/","/about/"]+[f"/blog/{t[0]}/" for t in TOPICS]
+urls=["/","/blog/","/about/","/privacy-policy/","/terms-of-service/"]+[f"/blog/{t[0]}/" for t in TOPICS]
 write("sitemap.xml",'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>{BASE}{u}</loc><lastmod>{DATE}</lastmod></url>\n" for u in urls)+"</urlset>\n")
 write("robots.txt",f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
 write("llms.txt",f"# {BRAND}\n> Formal wear guides with Amazon affiliate picks. Pinterest {PINTEREST}\n\n## Guides\n"+"".join(f"- [{t[1]}]({BASE}/blog/{t[0]}/)\n" for t in TOPICS))
