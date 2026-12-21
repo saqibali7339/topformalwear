@@ -36,3 +36,4 @@ Wear Outfits, Wear Makeup, Wear Watches, Wear Shoes, Wear Jewelry, Wear Hair, We
 All remaining unique pin titles per board above, in board order, batches of 10 articles.
 After each batch: update matching pin destination links to article URL on Pinterest.
 Demo blogs removed 2026-12-21.
+- Negatives NOT mandatory (21 Dec correction): do not invent negatives; skip negative section unless real/known limitation.

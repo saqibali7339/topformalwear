@@ -272,6 +272,12 @@ PRODUCTS_BY_SLUG={
 'best-yoga-pants-for-women':[('Danskin Satin Stitch Flare Leg Yoga Pants Evergreen', 'B0F146V5KW', 'Evergreen high-rise flare leg yoga pants with satin stitch detail.'), ('Danskin Straight Leg Drawcord Athletic Pants Black', 'B0065ECHG0', 'Black cotton-blend straight leg pants with a drawcord waist for gentle practice and errands.'), ('Danskin Side Slit Flare Leg Yoga Pants Black Salt', 'B09Z21WF1M', 'Black salt flare yoga pants with side slits that move beautifully in flow classes.'), ('Skechers Go Walk High Waisted Pant Joy Black', 'B08C81FV1M', 'Black high-waisted flare pants from Skechers, made for walking and light studio work.'), ('Skechers Go Walk High Waisted Pant Joy Charcoal Grey', 'B08TDYH261', 'Charcoal grey high-waisted flare pants with a fold-over style waistband.'), ('Jockey Tie Waist Yoga Flare Pants Neo Navy', 'B0BVGP61G7', 'Neo navy tie-waist flare yoga pants, soft and relaxed for restorative sessions.')],
 'best-leggings-for-women':[('DKNY High Waisted 7/8 Ribbed Seamless Legging Black', 'B09HH5X7G6', 'Black ribbed seamless 7/8 leggings with a high waist that stays put.'), ('Under Armour HeatGear High Waisted Pocketed Leggings Black', 'B0874W39GX', 'Black HeatGear leggings with side pockets for phone and keys on the move.'), ('Under Armour Motion Ultra High Rise Leggings Black Jet Gray', 'B0CS1652PS', 'Ultra high rise Motion leggings in black and jet gray for training days.'), ('Champion Authentic 7/8 Tight Black Script', 'B095CV2YLQ', 'Black 7/8 tights with Champion script detail down the leg.'), ('Danskin Signature Wide Waist Yoga Ankle Leggings Midnight Navy', 'B071DVKSQF', 'Midnight navy wide-waist ankle leggings, a softer alternative to black.'), ('Danskin Mid Rise Capri Legging Black Salt', 'B07ZWJQDMR', 'Black salt capri leggings for warmer days and studio classes.')],
 }
+# Negatives rule: NEVER invent a negative. The "Negatives to know" section
+# renders ONLY for a real, known limitation recorded here per product index;
+# otherwise it is skipped entirely.
+REAL_LIMITATIONS={
+"balenciaga-triple-s-outfit-women":["These are Triple S-style chunky sneakers, not Balenciaga-branded shoes, so check the listing brand before ordering."]*4,
+}
 TOPICS=[
  ("black-dress-outfits","Black Dress Outfits","Wear Outfits","1595777457583-95e059d581b8","black dress","little black dress, black formal dress, black gown outfit ideas"),
  ("formal-dresses-for-women","Formal Dresses For Women","Wear Outfits","1566174053879-31528523f8ae","formal dress","formal dresses for women, elegant formal gown, occasion dress"),
@@ -883,7 +889,7 @@ def product_reviews(slug,kw,cat="Wear Outfits"):
 <div class="prod-review"><a href="{buy(asin)}" target="_blank" rel="nofollow sponsored noopener"><img src="{_img[0] if _img else amz_img(asin)}" alt="{html.escape(name)}" loading="lazy"></a>
 <div><p>{note} If you are shortlisting a {kw}, this is one of the first I would open, because {likes[i%len(likes)]}. {mid}{tail}.</p>
 <p><b>Highlights:</b> {note} {hl} that matches this guide exactly, with current {cur} to check on Amazon.</p>
-<p><b>Negatives to know:</b> {watch[i%len(watch)].capitalize()}. Availability and price change on Amazon, so check the product page before you fall in love with a {fav}.</p>
+{f'<p><b>Negatives to know:</b> {REAL_LIMITATIONS[slug][i]}</p>' if slug in REAL_LIMITATIONS and i<len(REAL_LIMITATIONS[slug]) and REAL_LIMITATIONS[slug][i] else ''}
 <p><a class="btn small" href="{buy(asin)}" target="_blank" rel="nofollow sponsored noopener">Check Price on Amazon</a></p></div></div>"""
     return out
 def article_body(t,idx):
