@@ -1255,7 +1255,7 @@ def write(rel,content):
 for d in ["cocktail-dresses-guide","evening-gowns-guide","mother-of-the-bride-dresses","plus-size-formal-dresses","prom-dresses-2027","wedding-guest-dresses"]:
     p=os.path.join(ROOT,"blog",d)
     if os.path.isdir(p): shutil.rmtree(p); print("removed demo",d)
-if os.path.exists(os.path.join(ROOT,"CNAME")): os.remove(os.path.join(ROOT,"CNAME")); print("removed CNAME")
+open(os.path.join(ROOT,"CNAME"),"w").write(DOMAIN+"\n"); print("wrote CNAME")
 slides=""
 for t in TOPICS[:3]:
     fsrc,falt=featured(t[0]); slides+=f'<div class="slide"><img src="{fsrc}" alt="{falt}"><div class="slide-cap"><span class="tag">{t[2]}</span><h3>{t[1]}</h3><p>Amazon picks with photos, styling and fit guidance.</p><a class="btn light" href="blog/{t[0]}/">Read the Guide</a></div></div>'
