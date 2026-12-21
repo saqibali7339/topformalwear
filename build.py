@@ -790,7 +790,7 @@ def mega(pre):
     cols=""
     for c in CATS:
         cat_topics=[x for x in TOPICS if x[2]==c][:4]
-        links="".join(f'<a href="{pre}blog/{s}/index.html">{t}</a>' for s,t,cat,_,_,_ in cat_topics) if cat_topics else f'<a href="{pre}blog/index.html">Latest {c} guides</a><a href="{PINTEREST}" target="_blank" rel="noopener">Pinterest boards</a>'
+        links="".join(f'<a href="{pre}blog/{s}/">{t}</a>' for s,t,cat,_,_,_ in cat_topics) if cat_topics else f'<a href="{pre}blog/">Latest {c} guides</a><a href="{PINTEREST}" target="_blank" rel="noopener">Pinterest boards</a>'
         cols+=f'<div class="mega-col"><h4>{c}</h4>{links}</div>'
     return f'<div class="mega">{cols}</div>'
 def head(title,desc,path,pre,image=None,article=False):
@@ -806,21 +806,21 @@ def head(title,desc,path,pre,image=None,article=False):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{pre}assets/style.css?v=2"><script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":graph})}</script></head><body>
-<div class="cursor"></div><header><a class="logo" href="{pre}index.html">Top <em>Formal</em> Wear</a>
+<div class="cursor"></div><header><a class="logo" href="{pre if pre else './'}">Top <em>Formal</em> Wear</a>
 <button class="burger" aria-label="Menu">&#9776;</button><nav>
-<a href="{pre}index.html">Home</a>
-<span class="has-mega"><a href="{pre}blog/index.html">Categories &#9662;</a>{mega(pre)}</span>
-<a href="{pre}blog/index.html">Blog</a><a href="{pre}about/index.html">About</a>
+<a href="{pre if pre else './'}">Home</a>
+<span class="has-mega"><a href="{pre}blog/">Categories &#9662;</a>{mega(pre)}</span>
+<a href="{pre}blog/">Blog</a><a href="{pre}about/">About</a>
 <a class="btn small" href="{PINTEREST}" target="_blank" rel="noopener">Pinterest</a></nav></header>"""
 def foot(pre):
-    cats="".join(f'<li><a href="{pre}blog/index.html">{c}</a></li>' for c in CATS)
+    cats="".join(f'<li><a href="{pre}blog/">{c}</a></li>' for c in CATS)
     return f"""<footer><div class="wrap"><div class="foot-grid">
-<div><a class="logo" href="{pre}index.html">Top <em>Formal</em> Wear</a>
+<div><a class="logo" href="{pre if pre else './'}">Top <em>Formal</em> Wear</a>
 <p style="margin-top:16px;max-width:360px">Elegant formal dresses, gowns and occasion style guides, with Amazon picks in every article.</p>
 <p style="margin-top:18px"><a class="btn light small" href="{PINTEREST}" target="_blank" rel="noopener">Follow on Pinterest</a></p></div>
 <div><h4>Categories</h4><ul>{cats}</ul></div>
-<div><h4>Explore</h4><ul><li><a href="{pre}index.html">Home</a></li><li><a href="{pre}blog/index.html">All Articles</a></li>
-<li><a href="{pre}about/index.html">About Us</a></li><li><a href="{PINTEREST}" target="_blank" rel="noopener">Pinterest Boards</a></li></ul></div></div>
+<div><h4>Explore</h4><ul><li><a href="{pre if pre else './'}">Home</a></li><li><a href="{pre}blog/">All Articles</a></li>
+<li><a href="{pre}about/">About Us</a></li><li><a href="{PINTEREST}" target="_blank" rel="noopener">Pinterest Boards</a></li></ul></div></div>
 <div class="foot-bottom"><span>&copy; 2026 {BRAND} &middot; {DOMAIN}</span>
 <span>As an Amazon Associate we earn from qualifying purchases.</span></div></div></footer>
 <script src="{pre}assets/main.js?v=2"></script></body></html>"""
@@ -1093,10 +1093,10 @@ def card(t,pre):
     slug,title,cat,imgid,kw,keys=t
     fsrc,falt=featured(slug,pre)
     blurb={"Wear Makeup":"Shades, finishes, application tips","Wear Watches":"Case sizes, movements, styling","Wear Jewelry":"Sizes, straps, styling","Wear Hair":"Ingredients, routines, application tips","Wear Nails":"Shapes, shades, application tips","Wear Shoes":"Colours, heel heights, comfort, styling"}.get(cat,"Silhouettes, fabrics, styling")
-    return f"""<article class="card reveal"><a class="thumb" href="{pre}blog/{slug}/index.html"><img src="{fsrc}" alt="{falt}" loading="lazy"></a>
-<div class="card-body"><span class="meta">{cat}</span><h3><a href="{pre}blog/{slug}/index.html">{title}: Amazon Picks & Style Guide</a></h3>
+    return f"""<article class="card reveal"><a class="thumb" href="{pre}blog/{slug}/"><img src="{fsrc}" alt="{falt}" loading="lazy"></a>
+<div class="card-body"><span class="meta">{cat}</span><h3><a href="{pre}blog/{slug}/">{title}</a></h3>
 <p>{blurb} and Amazon product picks with photos for {kw} lovers.</p>
-<a class="read" href="{pre}blog/{slug}/index.html">Read the guide &rarr;</a></div></article>"""
+<a class="read" href="{pre}blog/{slug}/">Read the guide &rarr;</a></div></article>"""
 def write(rel,content):
     path=os.path.join(ROOT,rel);os.makedirs(os.path.dirname(path),exist_ok=True);open(path,"w").write(content);print("wrote",rel)
 # remove demo posts
@@ -1106,13 +1106,13 @@ for d in ["cocktail-dresses-guide","evening-gowns-guide","mother-of-the-bride-dr
 if os.path.exists(os.path.join(ROOT,"CNAME")): os.remove(os.path.join(ROOT,"CNAME")); print("removed CNAME")
 slides=""
 for t in TOPICS[:3]:
-    fsrc,falt=featured(t[0]); slides+=f'<div class="slide"><img src="{fsrc}" alt="{falt}"><div class="slide-cap"><span class="tag">{t[2]}</span><h3>{t[1]}</h3><p>Amazon picks with photos, styling and fit guidance.</p><a class="btn light" href="blog/{t[0]}/index.html">Read the Guide</a></div></div>'
-cats="".join(f'<a class="cat reveal" href="blog/index.html"><img src="{featured(TOPICS[i%len(TOPICS)][0])[0]}" alt="{c}" loading="lazy"><span>{c}</span></a>' for i,c in enumerate(CATS))
+    fsrc,falt=featured(t[0]); slides+=f'<div class="slide"><img src="{fsrc}" alt="{falt}"><div class="slide-cap"><span class="tag">{t[2]}</span><h3>{t[1]}</h3><p>Amazon picks with photos, styling and fit guidance.</p><a class="btn light" href="blog/{t[0]}/">Read the Guide</a></div></div>'
+cats="".join(f'<a class="cat reveal" href="blog/"><img src="{featured(TOPICS[i%len(TOPICS)][0])[0]}" alt="{c}" loading="lazy"><span>{c}</span></a>' for i,c in enumerate(CATS))
 home=head(f"{BRAND} — Formal Dresses, Evening Gowns & Amazon Style Guides","Top Formal Wear: formal dress guides with Amazon affiliate picks, product photos, TOC and styling advice for every occasion.","/","")+f"""
 <main><div class="hero"><div class="blob blob1"></div><div class="blob blob2"></div><div class="wrap"><div class="hero-grid">
 <div><p class="eyebrow">Formal Wear Style Blog</p><h1>Dress like the <em>main character</em> of the evening</h1>
 <p class="lead">Evening gowns, prom dresses, wedding guest style and more — every guide with Amazon product picks, photos and buy links.</p>
-<a class="btn" href="blog/index.html">Explore the Guides</a>
+<a class="btn" href="blog/">Explore the Guides</a>
 <a class="btn" href="{PINTEREST}" target="_blank" rel="noopener" style="background:transparent;color:var(--purple);margin-left:10px">Pinterest Boards</a>
 <div class="hero-stats"><div class="glass-card"><b>286</b><span>Pinterest Pins</span></div><div class="glass-card"><b>Weekly</b><span>New Guides</span></div><div class="glass-card"><b>946+</b><span>Pinterest Fans</span></div></div></div>
 <div class="hero-img"><img src="{uns('1566174053879-31528523f8ae',1000)}" alt="Woman in an elegant formal gown"></div>
@@ -1120,7 +1120,7 @@ home=head(f"{BRAND} — Formal Dresses, Evening Gowns & Amazon Style Guides","To
 <section><div class="wrap"><div class="sec-head"><div><p class="eyebrow">Featured</p><h2>Guides readers <em>save most</em></h2></div></div>
 <div class="slider reveal"><div class="slides">{slides}</div><div class="slider-btns"><button class="prev" aria-label="Previous">&#8592;</button><button class="next" aria-label="Next">&#8594;</button></div></div><div class="dots"></div></div></section>
 <section style="padding-top:10px"><div class="wrap"><div class="sec-head"><div><p class="eyebrow">Categories</p><h2>Shop by <em>category</em></h2></div></div><div class="cats">{cats}</div></div></section>
-<section style="padding-top:10px"><div class="wrap"><div class="sec-head"><div><p class="eyebrow">Latest Articles</p><h2>Fresh from the <em>blog</em></h2></div><a class="btn" href="blog/index.html">All Articles</a></div>
+<section style="padding-top:10px"><div class="wrap"><div class="sec-head"><div><p class="eyebrow">Latest Articles</p><h2>Fresh from the <em>blog</em></h2></div><a class="btn" href="blog/">All Articles</a></div>
 <div class="grid">{''.join(card(t,'') for t in TOPICS)}</div></div></section></main>"""+foot("")
 write("index.html",home)
 blog=head(f"Formal Wear Blog — Amazon Dress Guides | {BRAND}","All Top Formal Wear articles with Amazon picks, product photos, TOC and styling guidance.","/blog/","../")+f"""
@@ -1137,10 +1137,10 @@ for idx,t in enumerate(TOPICS):
     rel=(same+[TOPICS[(idx+1)%len(TOPICS)],TOPICS[(idx+2)%len(TOPICS)],TOPICS[(idx+3)%len(TOPICS)]])[:3]
     _save="so your hair routine shortlist stays in one place." if cat=="Wear Hair" else ("so your manicure shortlist stays in one place." if cat=="Wear Nails" else "so it is ready when your invitation arrives.")
     _relh="More <em>guides</em> to explore" if cat in ("Wear Hair","Wear Nails") else "More formal <em>inspiration</em>"
-    fsrc,falt=featured(slug,"../../"); page=head(f"{title}: Amazon Picks & Style Guide | {BRAND}",desc,f"/blog/{slug}/","../../",BASE+f"/assets/featured/{slug}.jpg",article=True)+f"""
+    fsrc,falt=featured(slug,"../../"); page=head(title,desc,f"/blog/{slug}/","../../",BASE+f"/assets/featured/{slug}.jpg",article=True)+f"""
 <main><article class="article"><div class="wrap" style="width:100%">
-<p class="meta"><a href="../index.html">Blog</a> &middot; {cat} &middot; December 21, 2026</p>
-<h1>{title}: Amazon Picks &amp; Style Guide</h1>
+<p class="meta"><a href="../">Blog</a> &middot; {cat} &middot; December 21, 2026</p>
+<h1>{title}</h1>
 <p style="font-size:1.18rem;color:var(--muted)">{desc}</p>
 <figure class="article-hero"><img src="{fsrc}" alt="{falt}"><figcaption>{falt}</figcaption></figure>
 {body}
@@ -1156,7 +1156,7 @@ about=head(f"About {BRAND}","About Top Formal Wear, a Pinterest-first formal sty
 <h2>Affiliate disclosure</h2><p style="font-size:1.08rem;color:#43254a">As an Amazon Associate we earn from qualifying purchases made through links on this site, at no extra cost to you. Prices and availability change on Amazon, so always check the product page before buying.</p>
 </div></section></main>"""+foot("../")
 write("about/index.html",about)
-write("404.html",head(f"Page Not Found | {BRAND}","Page not found.","/404.html","")+f'<main><div class="page-hero"><div class="wrap"><p class="eyebrow">404</p><h1>This dress <em>left the party</em></h1><p style="margin-top:30px"><a class="btn" href="blog/index.html">Browse the Blog</a></p></div></div></main>'+foot(""))
+write("404.html",head(f"Page Not Found | {BRAND}","Page not found.","/404/","")+f'<main><div class="page-hero"><div class="wrap"><p class="eyebrow">404</p><h1>This dress <em>left the party</em></h1><p style="margin-top:30px"><a class="btn" href="blog/">Browse the Blog</a></p></div></div></main>'+foot(""))
 urls=["/","/blog/","/about/"]+[f"/blog/{t[0]}/" for t in TOPICS]
 write("sitemap.xml",'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>{BASE}{u}</loc><lastmod>{DATE}</lastmod></url>\n" for u in urls)+"</urlset>\n")
 write("robots.txt",f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
