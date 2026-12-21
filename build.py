@@ -473,7 +473,8 @@ home=head(f"{BRAND} — Formal Dresses, Evening Gowns & Amazon Style Guides","To
 <div class="slider reveal"><div class="slides">{slides}</div><div class="slider-btns"><button class="prev" aria-label="Previous">&#8592;</button><button class="next" aria-label="Next">&#8594;</button></div></div><div class="dots"></div></div></section>
 <section style="padding-top:10px"><div class="wrap"><div class="sec-head"><div><p class="eyebrow">Categories</p><h2>Shop by <em>category</em></h2></div></div><div class="cats">{cats}</div></div></section>
 <section style="padding-top:10px"><div class="wrap"><div class="sec-head"><div><p class="eyebrow">Latest Articles</p><h2>Fresh from the <em>blog</em></h2></div><a class="btn" href="blog/">All Articles</a></div>
-<div class="grid">{''.join(card(t,'') for t in TOPICS)}</div></div></section></main>"""+foot("")
+<div class="grid">{''.join(card(t,'') for t in TOPICS[:12])}</div>
+<p style="text-align:center;margin-top:36px"><a class="btn" href="blog/">View All Articles</a></p></div></section></main>"""+foot("")
 write("index.html",home)
 blog=head(f"Formal Wear Blog — Amazon Dress Guides | {BRAND}","All Top Formal Wear articles with Amazon picks, product photos, TOC and styling guidance.","/blog/","../")+f"""
 <main><div class="page-hero"><div class="wrap"><p class="eyebrow">The Blog</p><h1>Formal wear, <em>beautifully explained</em></h1>
