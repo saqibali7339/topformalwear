@@ -61,7 +61,7 @@ def head(title,desc,path,pre,image=None,article=False):
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{pre}assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{pre}assets/style.css?v=2"><script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":graph})}</script></head><body>
+<link rel="stylesheet" href="{pre}assets/style.css?v=3"><script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":graph})}</script></head><body>
 <div class="cursor"></div><header><a class="logo" href="{pre if pre else './'}">Top <em>Formal</em> Wear</a>
 <button class="burger" aria-label="Menu">&#9776;</button><nav>
 <a href="{pre if pre else './'}">Home</a>
