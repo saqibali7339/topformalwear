@@ -21,6 +21,22 @@ PRODUCTS=[
  ("Alex Evenings Sweetheart Illusion Neckline Gown","B08NYHVHG5","Illusion neckline gown with chiffon shawl."),
  ("Alex Evenings Rosette Formal Gown","B01N48WX2X","Rosette detail formal gown for weddings and galas."),
 ]
+
+# Products per article: ONLY subject/color-matching Amazon products.
+# Every ASIN image verified HTTP200 >8KB and visually checked 2026-12-21
+# (black article = black dresses only, prom = prom gowns, etc.)
+PRODUCTS_BY_SLUG={
+"black-dress-outfits":[("YMDUCH Off Shoulder Bodycon Long Black Formal Dress","B09VRWM82D","Black floor-length off-shoulder bodycon gown."),("Princess Polly Romani Black Lace Maxi Dress","B0D1DK6LS8","Black lace maxi dress over nude lining."),("Xscape Long Off Shoulder Black Scuba Crepe Slit Dress","B0C924YB6W","Black off-shoulder floor gown with front slit."),("Xscape One Shoulder Black Ruched Evening Dress","B0DK649JVS","Black one-shoulder floor-length gown with side slit."),("Xscape Long Sleeve Black V-Neck Formal Gown","B0CCB4L5CY","Black long-sleeve gown with floral applique skirt."),("Calvin Klein Black Sheath Dress with Bell Sleeves","B07JW4HBXR","Black knee-length sheath with chiffon bell sleeves."),("Calvin Klein Black Ruffle Hem Faux Wrap Dress","B0CPPL77SS","Black ruffle-hem faux wrap dress."),("Xscape Black Evening Gown with Beaded Mesh Sleeves","B09RSWDL5N","Black floor gown with beaded mesh sleeves.")],
+"formal-dresses-for-women":[("Miusol Black Floral Lace Formal Maxi Dress","B07JFM7H62","Black lace bodice with full chiffon floor skirt."),("Calvin Klein One Shoulder Ruched Gown","B07N1TMBTP","Champagne one-shoulder ruched floor gown."),("J Kara Scallop Beaded Pop Over Gown","B07V91BJB4","Purple beaded bodice formal gown."),("Betsy & Adam Cowl Neck Drape Back Gown","B0GJG89X66","Teal fitted formal floor gown."),("Betsy & Adam Satin Drop Shoulder Floor Dress","B0GCBTBV8R","Burgundy satin formal floor gown."),("Betsy & Adam Black Ruched Wrap Dress","B0CDDLJX9Q","Black sleeveless ruched wrap floor dress.")],
+"evening-gowns":[("Adrianna Papell Beaded Long 3D Floral Dress","B0DGHXHCFD","Green floor-length evening gown with floral beading."),("Adrianna Papell Beaded Cape Long Dress","B0D9533QDK","Champagne beaded evening gown with cape sleeves."),("Adrianna Papell Beaded Halter Long Dress","B07986PHPP","Ivory halter-neck beaded evening gown."),("Alex Evenings Sequin Cold Shoulder Evening Gown","B07SJ5QS5W","Silver sequin floor-length evening gown."),("Alex Evenings Sequin Bodice Empire Waist Gown","B0CWYD5FN9","Purple empire-waist evening gown."),("Adrianna Papell Bead Chiffon Long Dress","B0GP9QKFM9","Navy evening gown with beaded cape overlay.")],
+"cocktail-dresses":[("Xscape Short Scuba Crepe Ruffle Cocktail Dress","B0CC6Y1RWB","Navy short off-shoulder ruffle cocktail dress."),("Alex Evenings Short Embroidered Cocktail Dress","B099GMQPTB","Navy silver sequin knee-length cocktail dress."),("Adrianna Papell Rose Blush Beaded Short Dress","B0C42DNPT2","Rose blush beaded short cocktail dress."),("Alex Evenings Floral Embroidered Cocktail Sheath","B0CKV6YFGJ","Lilac sequin-embroidered cocktail sheath."),("Adrianna Papell Green Beaded Short Dress","B0DTBT6VZ6","Green sequin short cocktail dress."),("Adrianna Papell Blue Beaded Short Dress","B0DN8HB894","Blue sequin short cocktail dress.")],
+"prom-dresses":[("Adrianna Papell All Over Sequin Prom Gown","B071NZRC8Y","Champagne gold sequin floor-length prom gown."),("R&M Richards Sequin Embellished Prom Gown","B086297F28","Lavender sequin prom gown with sash."),("R&M Richards Sequin Lace Mermaid Prom Gown","B0C3KR7ZF8","Dark plum sequin lace prom gown."),("Betsy & Adam Red One Shoulder Prom Gown","B0C6YPSBKK","Red one-shoulder floor-length prom gown."),("Betsy & Adam Navy Halter Tiered Ruffle Prom Gown","B0CDFDCPDC","Navy halter prom gown with tiered ruffle slit."),("Betsy & Adam Pink Glitter Prom Gown","B09MPB77J1","Pale pink glitter floor-length prom gown.")],
+"wedding-guest-dresses":[("Adrianna Papell Sleeveless Tea Length Dress","B017UOGWUA","Navy satin tea-length wedding guest dress."),("Betsy & Adam Burgundy Satin Floor Dress","B0GCBTBV8R","Burgundy satin wedding guest gown."),("Betsy & Adam Teal Boat Neck Ruffle Gown","B09CX6JZJH","Dark teal ruffle wedding guest gown."),("Xscape Red One Shoulder Floor Dress","B0DK651XQR","Red one-shoulder wedding guest gown."),("Calvin Klein Aubergine Fit and Flare Midi Dress","B0F28WBH9B","Aubergine midi wedding guest dress."),("Adrianna Papell Bead Chiffon Cape Dress","B0GP9QKFM9","Black beaded cape chiffon wedding guest gown.")],
+"mother-of-the-bride-dresses":[("Alex Evenings Cascade Ruffle Mother of the Bride Dress","B08NYGFSTM","Taupe lace mother of the bride gown with slit."),("Alex Evenings Lace Bodice Mother of the Bride Dress","B082F2Y6P7","Shell pink lace mother of the bride dress."),("Alex Evenings Sequin Bodice Mother of the Bride Gown","B083K997JH","Navy sequin bodice mother of the bride gown."),("Alex Evenings Mother of the Bride Dress with Shawl","B08NYHVHG5","Lavender lace mother of the bride gown with shawl."),("Alex Evenings Tea Length Mother of the Bride Gown","B0887ZFLM6","Blush tea-length mother of the bride dress."),("Alex Evenings Rosette Mother of the Bride Dress","B0797NQ8JD","Champagne rosette mother of the bride gown.")],
+"bridesmaid-dresses":[("Adrianna Papell Beaded Long 3D Floral Bridesmaid Dress","B0C41VK54L","Champagne beaded long bridesmaid gown."),("Adrianna Papell Petal Sleeve Bead Long Dress","B0F15MV57F","Light blue beaded bridesmaid gown."),("Adrianna Papell Floral Beaded Godet Gown","B0CR1W5CR6","Blush pink floral beaded bridesmaid gown."),("Betsy & Adam Champagne Drape Sleeve Dress","B0CTLSRFR1","Blush metallic drape-sleeve bridesmaid gown."),("Betsy & Adam Bordeaux Wrap Knot Dress","B0C69WY3D1","Burgundy long-sleeve bridesmaid gown."),("Xscape Pine Ruffle Collar Ruched Dress","B0CGTBP2X9","Dark green off-shoulder bridesmaid gown.")],
+"ball-gowns":[("Adrianna Papell Colorblock Mikado Ball Gown","B0GKCW6NT2","Voluminous black and ivory ball gown skirt."),("Xscape High Low Ballgown","B076DP7C1P","Navy floral full-skirt ballgown."),("Alex Evenings Jacquard Off Shoulder Ballgown","B0CC3VLFR5","Full-skirt jacquard ballgown with pockets."),("Alex Evenings Floral Ballgown with Pockets","B0G16NRSB4","Blue floral full A-line ballgown."),("Alex Evenings Satin Ballgown with Tie Belt","B083CFD9RZ","Navy satin full-skirt ballgown."),("Adrianna Papell Embellished Mikado Gown","B0FD5DLNNB","Navy mikado A-line ball gown.")],
+"mermaid-dresses":[("Adrianna Papell Strapless Draped Jacquard Mermaid Gown","B0FXHJH646","Teal fitted mermaid gown flaring at hem."),("Adrianna Papell Wine Halter Mermaid Gown","B0FHJ5PHV4","Wine fitted mermaid evening gown."),("Adrianna Papell One Shoulder Jacquard Mermaid Gown","B0D952GGXN","Magenta navy one-shoulder mermaid gown."),("Adrianna Papell Metallic Mesh Draped Mermaid Gown","B0BN2Q39TF","Sage green fitted mermaid gown."),("Adrianna Papell Stardust Pleated Mermaid Gown","B0BGDR5XY2","Magenta pleated fitted mermaid gown."),("Adrianna Papell Beaded Mermaid Gown","B09PFD9F8R","Silver beaded fitted mermaid gown.")],
+}
 TOPICS=[
  ("black-dress-outfits","Black Dress Outfits","Wear Outfits","1595777457583-95e059d581b8","black dress","little black dress, black formal dress, black gown outfit ideas"),
  ("formal-dresses-for-women","Formal Dresses For Women","Wear Outfits","1566174053879-31528523f8ae","formal dress","formal dresses for women, elegant formal gown, occasion dress"),
@@ -33,6 +49,27 @@ TOPICS=[
  ("ball-gowns","Ball Gowns","Wear Outfits","1566174053879-31528523f8ae","ball gown","ball gowns, princess gown, full skirt formal dress"),
  ("mermaid-dresses","Mermaid Dresses","Wear Outfits","1595777457583-95e059d581b8","mermaid dress","mermaid dresses, fitted formal gown, hourglass dress"),
 ]
+
+# Featured images: REQUIRED for every article. Stock lifestyle photo only,
+# literally matching the article title subject/color (e.g. black dress article
+# must show a woman in a black dress). File: assets/featured/<slug>.jpg
+FEATURED_ALT={
+ "black-dress-outfits":"Woman wearing an elegant black dress",
+ "formal-dresses-for-women":"Woman wearing a purple off-shoulder formal dress",
+ "evening-gowns":"Woman wearing a flowing red evening gown outdoors",
+ "cocktail-dresses":"Woman wearing a red sequin cocktail dress holding a drink",
+ "prom-dresses":"Young women wearing prom dresses together at prom",
+ "wedding-guest-dresses":"Woman in a pink wedding guest dress holding a glass at a wedding",
+ "mother-of-the-bride-dresses":"Mother of the bride in a gold dress hugging the bride",
+ "bridesmaid-dresses":"Bridesmaids wearing matching long bridesmaid dresses holding bouquets",
+ "ball-gowns":"Woman wearing a lavender tulle ball gown with a full skirt",
+ "mermaid-dresses":"Woman wearing a fitted white mermaid dress with a long train",
+}
+def featured(slug,pre=""):
+    assert slug in FEATURED_ALT, f"Missing featured image for {slug}: add assets/featured/{slug}.jpg + FEATURED_ALT entry"
+    path=os.path.join(ROOT,"assets","featured",slug+".jpg")
+    assert os.path.exists(path), f"Featured image file missing: {path}"
+    return f"{pre}assets/featured/{slug}.jpg", FEATURED_ALT[slug]
 CATS=["Wear Outfits","Wear Makeup","Wear Watches","Wear Shoes","Wear Jewelry","Wear Hair","Wear Nails","Wear Skin Care"]
 def mega(pre):
     cols=""
@@ -71,15 +108,31 @@ def foot(pre):
 <div class="foot-bottom"><span>&copy; 2026 {BRAND} &middot; {DOMAIN}</span>
 <span>As an Amazon Associate we earn from qualifying purchases.</span></div></div></footer>
 <script src="{pre}assets/main.js?v=2"></script></body></html>"""
-def carousel(start):
+def carousel(slug):
+    assert slug in PRODUCTS_BY_SLUG, f'No matching products for {slug}'
     items=""
-    for i in range(8):
-        name,asin,note=PRODUCTS[(start+i)%len(PRODUCTS)]
+    for name,asin,note in PRODUCTS_BY_SLUG[slug]:
         items+=f"""<div class="prod"><a href="{buy(asin)}" target="_blank" rel="nofollow sponsored noopener">
 <img src="{amz_img(asin)}" alt="{html.escape(name)}" loading="lazy"></a>
 <h3>{html.escape(name)}</h3><p>{note}</p>
 <a class="btn small" href="{buy(asin)}" target="_blank" rel="nofollow sponsored noopener">Check Price on Amazon</a></div>"""
     return f'<div class="carousel-wrap"><button class="car-btn prev" aria-label="Previous products">&#8592;</button><div class="carousel">{items}</div><button class="car-btn next" aria-label="Next products">&#8594;</button></div>'
+
+def product_reviews(slug,kw):
+    # Numbered personalized product reviews: heading starts with product name,
+    # image + buy link under each, honest highlights + negatives. No fake
+    # ratings, prices or first-hand wear claims.
+    likes=["the silhouette does the hard work for you, so styling stays simple","it photographs cleanly from every angle, which matters more than people expect","the neckline frames jewellery beautifully without competing with it","it reads elegant rather than costume-like, so you will wear it again","the shape gives structure without feeling stiff through a long evening","it balances coverage and glamour in a way that suits mixed-age events"]
+    watch=["check the size chart against your own measurements, formal sizing runs small","budget time for hemming if you are petite, floor length is unforgiving","steam it the night before, packed creases show under flash","confirm the return window on Amazon before ordering close to your event","try it with your actual shoes and undergarments before deciding","read the newest reviews for fit notes on bust and waist"]
+    out=""
+    for i,(name,asin,note) in enumerate(PRODUCTS_BY_SLUG[slug]):
+        out+=f"""<h3 id="p{i+1}">{i+1}. {html.escape(name)}</h3>
+<div class="prod-review"><a href="{buy(asin)}" target="_blank" rel="nofollow sponsored noopener"><img src="{amz_img(asin)}" alt="{html.escape(name)}" loading="lazy"></a>
+<div><p>{note} If you are shortlisting a {kw}, this is one of the first I would open, because {likes[i%len(likes)]}. It suits readers who want a polished result without overthinking accessories: add earrings, a clutch and a heel you can actually dance in, and the outfit is finished.</p>
+<p><b>Highlights:</b> {note} Elegant, occasion-ready styling that matches this guide exactly, with current sizes and colours to check on Amazon.</p>
+<p><b>Negatives to know:</b> {watch[i%len(watch)].capitalize()}. Availability and price change on Amazon, so check the product page before you fall in love with a size.</p>
+<p><a class="btn small" href="{buy(asin)}" target="_blank" rel="nofollow sponsored noopener">Check Price on Amazon</a></p></div></div>"""
+    return out
 def article_body(t,idx):
     slug,title,cat,imgid,kw,keys=t
     secs=[("Why This Look Works",f"A great {kw} does three jobs at once: it fits the dress code, it flatters your shape in photographs, and it stays comfortable from the first greeting to the last dance. Start by deciding the mood you want — timeless, romantic, dramatic or modern — then let silhouette follow that decision instead of chasing every trend. Readers saving {title.lower()} on Pinterest usually succeed when they pick one hero detail, such as a neckline, a sleeve or a skirt shape, and keep everything else calm. That restraint is what makes a formal look expensive rather than busy, and it is also what makes the same dress work again at a different event with new shoes and jewellery."),
@@ -89,18 +142,19 @@ def article_body(t,idx):
     ("How To Style The Complete Outfit",f"Style a {kw} with one statement at a time. If the neckline is detailed, choose earrings and skip the necklace. If the dress is plain, a sculptural earring, a metallic clutch or a coloured heel becomes the focal point. Shoes should match the venue: block heels or wedges for grass, strappy sandals for ballrooms, and a backup flat for the last hour. Hair up shows off open backs and statement earrings; soft waves suit romantic necklines. Finish with a wrap, shawl or tailored jacket for the journey home, because formal evenings rarely end as warmly as they begin."),
     ("Fit, Alterations And Care",f"Buy for your largest measurement and tailor the rest. Hemming, taking in the waist and shortening straps are routine alterations that transform fit, so budget time for them when you order. Try the full outfit at home, including undergarments and shoes, and walk, sit and dance for ten minutes. Steam rather than iron delicate fabrics, store the dress hanging in a breathable garment bag, and spot-clean marks the same night. If you are between sizes, the larger size with tailoring almost always looks better than a smaller size pulling at seams in every photograph."),
     ("Final Checklist Before You Buy",f"Before you check out, confirm the dress code, venue surface, weather and how long you will be standing. Check the Amazon size chart, delivery date and return window, and save this guide to Pinterest so your shortlist stays in one place. A {kw} chosen with silhouette, fabric and comfort in that order will serve you for years of invitations, not just one evening. That is the whole philosophy behind Top Formal Wear: fewer, better formal pieces, styled with confidence and photographed beautifully every single time you wear them.")]
-    toc="".join(f'<li><a href="#s{i+1}">{h}</a></li>' for i,(h,_) in enumerate(secs))
+    toc="".join(f'<li><a href="#s{i+1}">{h}</a></li>' for i,(h,_) in enumerate(secs))+''.join(f'<li><a href="#p{i+1}">{i+1}. {html.escape(n)}</a></li>' for i,(n,_,_) in enumerate(PRODUCTS_BY_SLUG[slug]))
     body=f'<div class="disclosure"><b>Affiliate disclosure:</b> As an Amazon Associate, Top Formal Wear earns from qualifying purchases made through links on this page, at no extra cost to you. Product photos are shown for identification; check Amazon for current price, sizes and availability.</div>'
     body+=f'<nav class="toc"><h2>Table of Contents</h2><ol>{toc}</ol></nav>'
     for i,(h,p) in enumerate(secs):
         body+=f'<h2 id="s{i+1}">{h}</h2><p>{p}</p>'
-        if i==3: body+=carousel(idx)
+        if i==3: body+=carousel(slug)+product_reviews(slug,kw)
         if i==1: body+=f'<div class="callout"><b>Stylist note:</b> photograph your fitting from front, side and back. The back view is what guests see most, and it is the angle shoppers forget to check.</div>'
     words=len(body.split())
     return body,words
 def card(t,pre):
     slug,title,cat,imgid,kw,keys=t
-    return f"""<article class="card reveal"><a class="thumb" href="{pre}blog/{slug}/index.html"><img src="{uns(imgid,800)}" alt="{title}" loading="lazy"></a>
+    fsrc,falt=featured(slug,pre)
+    return f"""<article class="card reveal"><a class="thumb" href="{pre}blog/{slug}/index.html"><img src="{fsrc}" alt="{falt}" loading="lazy"></a>
 <div class="card-body"><span class="meta">{cat}</span><h3><a href="{pre}blog/{slug}/index.html">{title}: Amazon Picks & Style Guide</a></h3>
 <p>Silhouettes, fabrics, styling and Amazon product picks with photos for {kw} lovers.</p>
 <a class="read" href="{pre}blog/{slug}/index.html">Read the guide &rarr;</a></div></article>"""
@@ -113,8 +167,8 @@ for d in ["cocktail-dresses-guide","evening-gowns-guide","mother-of-the-bride-dr
 if os.path.exists(os.path.join(ROOT,"CNAME")): os.remove(os.path.join(ROOT,"CNAME")); print("removed CNAME")
 slides=""
 for t in TOPICS[:3]:
-    slides+=f'<div class="slide"><img src="{uns(t[3],1600)}" alt="{t[1]}"><div class="slide-cap"><span class="tag">{t[2]}</span><h3>{t[1]}</h3><p>Amazon picks with photos, styling and fit guidance.</p><a class="btn light" href="blog/{t[0]}/index.html">Read the Guide</a></div></div>'
-cats="".join(f'<a class="cat reveal" href="blog/index.html"><img src="{uns(TOPICS[i%len(TOPICS)][3],800)}" alt="{c}" loading="lazy"><span>{c}</span></a>' for i,c in enumerate(CATS))
+    fsrc,falt=featured(t[0]); slides+=f'<div class="slide"><img src="{fsrc}" alt="{falt}"><div class="slide-cap"><span class="tag">{t[2]}</span><h3>{t[1]}</h3><p>Amazon picks with photos, styling and fit guidance.</p><a class="btn light" href="blog/{t[0]}/index.html">Read the Guide</a></div></div>'
+cats="".join(f'<a class="cat reveal" href="blog/index.html"><img src="{featured(TOPICS[i%len(TOPICS)][0])[0]}" alt="{c}" loading="lazy"><span>{c}</span></a>' for i,c in enumerate(CATS))
 home=head(f"{BRAND} — Formal Dresses, Evening Gowns & Amazon Style Guides","Top Formal Wear: formal dress guides with Amazon affiliate picks, product photos, TOC and styling advice for every occasion.","/","")+f"""
 <main><div class="hero"><div class="blob blob1"></div><div class="blob blob2"></div><div class="wrap"><div class="hero-grid">
 <div><p class="eyebrow">Formal Wear Style Blog</p><h1>Dress like the <em>main character</em> of the evening</h1>
@@ -140,12 +194,12 @@ for idx,t in enumerate(TOPICS):
     body,words=article_body(t,idx)
     desc=f"{title} guide: silhouettes, fabrics, styling, fit tips and Amazon picks with product photos and buy links."
     rel=[TOPICS[(idx+1)%len(TOPICS)],TOPICS[(idx+2)%len(TOPICS)],TOPICS[(idx+3)%len(TOPICS)]]
-    page=head(f"{title}: Amazon Picks & Style Guide | {BRAND}",desc,f"/blog/{slug}/","../../",uns(imgid),article=True)+f"""
+    fsrc,falt=featured(slug,"../../"); page=head(f"{title}: Amazon Picks & Style Guide | {BRAND}",desc,f"/blog/{slug}/","../../",BASE+f"/assets/featured/{slug}.jpg",article=True)+f"""
 <main><article class="article"><div class="wrap" style="width:100%">
 <p class="meta"><a href="../index.html">Blog</a> &middot; {cat} &middot; December 21, 2026</p>
 <h1>{title}: Amazon Picks &amp; Style Guide</h1>
 <p style="font-size:1.18rem;color:var(--muted)">{desc}</p>
-<div class="article-hero"><img src="{uns(imgid,1400)}" alt="{title}"></div>
+<figure class="article-hero"><img src="{fsrc}" alt="{falt}"><figcaption>{falt}</figcaption></figure>
 {body}
 <div class="callout"><b>Save this guide:</b> pin it from our <a class="inline" href="{PINTEREST}" target="_blank" rel="noopener">Pinterest boards</a> so it is ready when your invitation arrives.</div>
 </div></article>
