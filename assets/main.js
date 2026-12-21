@@ -36,3 +36,12 @@ document.addEventListener('DOMContentLoaded',function(){
   var form=document.querySelector('.newsletter form');
   if(form){form.addEventListener('submit',function(e){e.preventDefault();var note=form.parentElement.querySelector('.note');if(note){note.innerHTML='Thank you! Weekly formal wear edits are posted first on <a href="https://www.pinterest.com/topformalwear/" target="_blank" rel="noopener" style="color:#fff;text-decoration:underline">our Pinterest</a> — follow along there so you never miss a look.';}form.reset();});}
 });
+// Product carousels
+document.addEventListener('DOMContentLoaded',function(){
+ document.querySelectorAll('.carousel-wrap').forEach(function(w){
+  var c=w.querySelector('.carousel');
+  var p=w.querySelector('.car-btn.prev'),n=w.querySelector('.car-btn.next');
+  if(p)p.addEventListener('click',function(){c.scrollBy({left:-520,behavior:'smooth'})});
+  if(n)n.addEventListener('click',function(){c.scrollBy({left:520,behavior:'smooth'})});
+ });
+});
