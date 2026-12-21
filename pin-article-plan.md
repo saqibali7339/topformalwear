@@ -37,3 +37,7 @@ All remaining unique pin titles per board above, in board order, batches of 10 a
 After each batch: update matching pin destination links to article URL on Pinterest.
 Demo blogs removed 2026-12-21.
 - Negatives NOT mandatory (21 Dec correction): do not invent negatives; skip negative section unless real/known limitation.
+- Review focus: Pinterest visitor came for "best (product) for (event)" - explain why product suits that event/use best. No limitation = don't write limitation. Event-fit focused.
+- Title intent rule: comparison titles = comparison content, how-to/what-to-wear = guide intent, not all review/comparison. Match title intent, generate sales via affiliate products.
+- URL rule: clean directory URLs /blog/slug/ everywhere, no .html links in site.
+- Title rule: article H1/title EXACTLY Pinterest pin title verbatim, do not rewrite/shorten, slugs clean.
