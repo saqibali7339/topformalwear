@@ -1,9 +1,11 @@
 
 #!/usr/bin/env python3
-import os, json, html, shutil
+import os, json, html, shutil, datetime
 ROOT=os.path.dirname(os.path.abspath(__file__))
 BRAND="Top Formal Wear"; DOMAIN="topformalwear.cv"; BASE=f"https://{DOMAIN}"
-PINTEREST="https://www.pinterest.com/topformalwear/"; TAG="nidaparveen0b-20"; DATE="2026-12-21"
+PINTEREST="https://www.pinterest.com/topformalwear/"; TAG="nidaparveen0b-20"; DATE="2026-12-21"; TODAY=datetime.date.today().isoformat()
+GA_ID=""  # GA4 measurement ID, set only from real GA UI (G-...)
+GSC_META=""  # Search Console HTML-tag verification content, set only from real GSC UI
 def uns(pid,w=1200): return f"https://images.unsplash.com/photo-{pid}?auto=format&fit=crop&w={w}&q=80"
 def amz_img(asin): return f"https://m.media-amazon.com/images/P/{asin}.01._SCLZZZZZZZ_.jpg"
 def buy(asin): return f"https://www.amazon.com/dp/{asin}?tag={TAG}"
@@ -56,21 +58,28 @@ def mega(pre):
     for c in CATS:
         cat_topics=[x for x in TOPICS if x[2]==c][:4]
         links="".join(f'<a href="{pre}blog/{s}/">{t}</a>' for s,t,cat,_,_,_ in cat_topics) if cat_topics else f'<a href="{pre}blog/">Latest {c} guides</a><a href="{PINTEREST}" target="_blank" rel="noopener">Pinterest boards</a>'
-        cols+=f'<div class="mega-col"><h4>{c}</h4>{links}</div>'
+        cols+=f'<div class="mega-col"><p class="mega-h">{c}</p>{links}</div>'
     return f'<div class="mega">{cols}</div>'
-def head(title,desc,path,pre,image=None,article=False):
+def head(title,desc,path,pre,image=None,article=False,extra=None,crumbs=None,noindex=False):
     canon=BASE+path; og=image or uns("1595777457583-95e059d581b8")
-    graph=[{"@type":"Organization","name":BRAND,"url":BASE+"/","sameAs":[PINTEREST]},{"@type":"WebSite","name":BRAND,"url":BASE+"/"}]
-    if article: graph.append({"@type":"Article","headline":title,"description":desc,"image":og,"datePublished":DATE,"dateModified":DATE,"mainEntityOfPage":canon,"author":{"@type":"Organization","name":BRAND},"publisher":{"@type":"Organization","name":BRAND,"url":BASE+"/"}})
+    org={"@type":"Organization","@id":BASE+"/#organization","name":BRAND,"url":BASE+"/","logo":BASE+"/assets/favicon.png","sameAs":[PINTEREST]}
+    graph=[org,{"@type":"WebSite","@id":BASE+"/#website","name":BRAND,"url":BASE+"/","publisher":{"@id":BASE+"/#organization"},"inLanguage":"en"}]
+    if article: graph.append({"@type":"Article","headline":title,"description":desc,"image":og,"datePublished":DATE,"dateModified":TODAY,"mainEntityOfPage":{"@type":"WebPage","@id":canon},"author":{"@id":BASE+"/#organization"},"publisher":{"@id":BASE+"/#organization"},"inLanguage":"en"})
+    if crumbs: graph.append({"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i+1,"name":n,"item":BASE+u} for i,(n,u) in enumerate(crumbs)]})
+    if extra: graph.extend(extra)
+    ga=f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag("js",new Date());gtag("config","{GA_ID}");</script>' if GA_ID else ""
+    gsc=f'<meta name="google-site-verification" content="{GSC_META}">' if GSC_META else ""
+    robots='<meta name="robots" content="noindex,follow">' if noindex else '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">'
+    artmeta=f'<meta property="article:published_time" content="{DATE}"><meta property="article:modified_time" content="{TODAY}">' if article else ""
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">
+<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">{robots}{gsc}
 <link rel="canonical" href="{canon}"><meta property="og:type" content="{'article' if article else 'website'}">
 <meta property="og:site_name" content="{BRAND}"><meta property="og:title" content="{html.escape(title)}">
-<meta property="og:description" content="{html.escape(desc)}"><meta property="og:url" content="{canon}"><meta property="og:image" content="{og}">
-<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{pre}assets/favicon.png">
+<meta property="og:description" content="{html.escape(desc)}"><meta property="og:url" content="{canon}"><meta property="og:image" content="{og}"><meta property="og:image:alt" content="{html.escape(title)}">{artmeta}
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{html.escape(title)}"><meta name="twitter:description" content="{html.escape(desc)}"><meta name="twitter:image" content="{og}"><link rel="icon" href="{pre}assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{pre}assets/style.css?v=4"><script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":graph})}</script></head><body>
+<link rel="stylesheet" href="{pre}assets/style.css?v=5">{ga}<script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":graph})}</script></head><body>
 <div class="cursor"></div><header><a class="logo" href="{pre if pre else './'}">Top <em>Formal</em> Wear</a>
 <button class="burger" aria-label="Menu">&#9776;</button><nav>
 <a href="{pre if pre else './'}">Home</a>
@@ -83,8 +92,8 @@ def foot(pre):
 <div><a class="logo" href="{pre if pre else './'}">Top <em>Formal</em> Wear</a>
 <p style="margin-top:16px;max-width:360px">Elegant formal dresses, gowns and occasion style guides, with Amazon picks in every article.</p>
 <p style="margin-top:18px"><a class="btn light small" href="{PINTEREST}" target="_blank" rel="noopener">Follow on Pinterest</a></p></div>
-<div><h4>Categories</h4><ul>{cats}</ul></div>
-<div><h4>Explore</h4><ul><li><a href="{pre if pre else './'}">Home</a></li><li><a href="{pre}blog/">All Articles</a></li>
+<div><p class="foot-h">Categories</p><ul>{cats}</ul></div>
+<div><p class="foot-h">Explore</p><ul><li><a href="{pre if pre else './'}">Home</a></li><li><a href="{pre}blog/">All Articles</a></li>
 <li><a href="{pre}about/">About Us</a></li><li><a href="{pre}privacy-policy/">Privacy Policy</a></li><li><a href="{pre}terms-of-service/">Terms of Service</a></li><li><a href="{PINTEREST}" target="_blank" rel="noopener">Pinterest Boards</a></li></ul></div></div>
 <div class="foot-bottom"><span>&copy; 2026 {BRAND} &middot; {DOMAIN}</span>
 <span>As an Amazon Associate we earn from qualifying purchases.</span></div></div></footer>
@@ -216,6 +225,26 @@ def product_reviews(slug,kw,cat="Wear Outfits"):
 {f'<p><b>Negatives to know:</b> {REAL_LIMITATIONS[slug][i]}</p>' if slug in REAL_LIMITATIONS and i<len(REAL_LIMITATIONS[slug]) and REAL_LIMITATIONS[slug][i] else ''}
 <p><a class="btn small" href="{buy(asin)}" target="_blank" rel="nofollow sponsored noopener">Check Price on Amazon</a></p></div></div>"""
     return out
+def article_faqs(t):
+    slug,title,cat,imgid,kw,keys=t; n=len(PRODUCTS_BY_SLUG[slug])
+    first={"Wear Makeup":(f"How do I choose the right {kw} for my skin?",f"Match finish and shade to your skin first: test colour along the jawline in daylight, choose matte or long-wear formulas if shine is your concern, and apply in thin layers. The {n} picks in this guide are shortlisted so you can compare shades and finishes side by side on Amazon."),
+    "Wear Watches":(f"What size {kw} should I choose?","Most wrists suit a 38mm to 43mm case; slimmer wrists suit the lower end and larger wrists can carry 44mm and above. Check lug-to-lug length as well as diameter, because that decides overhang, then compare the picks in this guide against your wrist size."),
+    "Wear Hair":(f"How do I choose {kw} for my hair type?","Start with hair type, not the label: fine hair needs lightweight formulas, thick and curly hair can take richer creams and oils, and damaged lengths need moisture plus gentle handling. Compare ingredient lists in this guide against your main problem, dryness, frizz, breakage or scalp comfort."),
+    "Wear Nails":(f"How do I choose the right {kw}?","Match shade to your skin tone and the occasion first, then check formula and finish, because a colour that flatters in daylight can shift under evening light. The picks in this guide let you compare shades side by side before ordering."),
+    "Wear Shoes":(f"How do I choose {kw} that stay comfortable?","Match heel height and shape to how long you will stand and what surface you will walk on: block heels and wedges suit grass and long evenings, strappy sandals suit ballrooms. Compare the picks in this guide by colour, heel height and strap support before ordering."),
+    }.get(cat,(f"How do I choose the right {kw}?",f"Decide the dress code and mood first, then silhouette, fabric and comfort in that order. Try at least three silhouettes if you can, check the size chart against your own measurements, and compare the {n} Amazon picks in this guide by fit, fabric and how they photograph."))
+    return [first,
+    (f"How many options does this {title} guide compare?",f"This guide compares {n} Amazon picks, each with its product photo, a short review of why it suits the occasion, and a direct buy link so you can check current sizes, colours and availability."),
+    ("Why are there no prices in this guide?","Amazon prices, sizes and stock change often, so printing a price here would go stale quickly. Use the buy links to see the current price, delivery date and return window on Amazon before you order."),
+    ("What should I check before buying on Amazon?","Check the size or shade chart against your own measurements, the delivery date against your event, and the return window in case the fit is wrong. Reading the newest reviews for fit and quality notes is also worthwhile.")]
+def faq_html(faqs):
+    items="".join(f"<h3>{html.escape(q)}</h3><p>{html.escape(a)}</p>" for q,a in faqs)
+    return f'<h2 id="faq">Frequently Asked Questions</h2>{items}'
+def faq_schema(faqs):
+    return {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faqs]}
+def itemlist_schema(name,items):
+    return {"@type":"ItemList","name":name,"numberOfItems":len(items),"itemListElement":[{"@type":"ListItem","position":i+1,"name":n,"url":u} for i,(n,u) in enumerate(items)]}
+
 def article_body(t,idx):
     slug,title,cat,imgid,kw,keys=t
     secs=[("Why This Look Works",f"A great {kw} does three jobs at once: it fits the dress code, it flatters your shape in photographs, and it stays comfortable from the first greeting to the last dance. Start by deciding the mood you want — timeless, romantic, dramatic or modern — then let silhouette follow that decision instead of chasing every trend. Readers saving {title.lower()} on Pinterest usually succeed when they pick one hero detail, such as a neckline, a sleeve or a skirt shape, and keep everything else calm. That restraint is what makes a formal look expensive rather than busy, and it is also what makes the same dress work again at a different event with new shoes and jewellery."),
@@ -438,15 +467,22 @@ def article_body(t,idx):
     _note_ov.update({'balenciaga-triple-s-outfit-inspiration': 'photograph the chunky sneakers with your full outfit front and side. Sole height and hem length only tell the truth in a photo', 'balenciaga-triple-s-outfit-ideas': 'photograph the outfit with chunky sneakers on, front and side. The shoe should look like the statement, not an accident', 'best-perfumes-for-women': 'test perfume on skin and wait an hour before judging. The dry-down is the scent people will actually remember', 'best-makeup-products-for-women': 'check foundation and concealer shades along your jawline in daylight, then take a flash photo before you commit', 'best-hair-products-for-women': 'photograph your hair in the same light once a month. Shine, breakage and length retention are slow changes monthly photos prove'})
     _note_ov.update({'how-to-clean-a-louis-vuitton-bag':'patch-test on a hidden corner and photograph the bag before and after in the same light. Gentle cleaning shows in even canvas and calm vachetta, not in scrubbing harder','mens-party-dress':'photograph the full party outfit front and side. Jacket shoulder fit and trouser hem only tell the truth in a photo','party-dress-for-men':'photograph the full party outfit front and side. Jacket shoulder fit and trouser hem only tell the truth in a photo','mens-party-clothes':'photograph the full party outfit front and side. Jacket shoulder fit and trouser hem only tell the truth in a photo'})
     if slug in _note_ov: note_txt=_note_ov[slug]
-    toc="".join(f'<li><a href="#s{i+1}">{h}</a></li>' for i,(h,_) in enumerate(secs))+''.join(f'<li><a href="#p{i+1}">{i+1}. {html.escape(n)}</a></li>' for i,(n,*_) in enumerate(PRODUCTS_BY_SLUG[slug]))
-    body=f'<div class="disclosure"><b>Affiliate disclosure:</b> As an Amazon Associate, Top Formal Wear earns from qualifying purchases made through links on this page, at no extra cost to you. Product photos are shown for identification; check Amazon for current price, sizes and availability.</div>'
+    faqs=article_faqs(t)
+    toc="".join(f'<li><a href="#s{i+1}">{h}</a></li>' for i,(h,_) in enumerate(secs))+''.join(f'<li><a href="#p{i+1}">{i+1}. {html.escape(n)}</a></li>' for i,(n,*_) in enumerate(PRODUCTS_BY_SLUG[slug]))+'<li><a href="#faq">Frequently Asked Questions</a></li>'
+    _qa={"Wear Makeup":"match finish and shade to your skin, apply in thin layers, and set for wear time","Wear Watches":"match case size to your wrist, then movement, crystal and water resistance to how you will actually wear it","Wear Hair":"match the formula to your hair type and main problem, then use it consistently in a simple routine","Wear Nails":"match shade to skin tone and occasion, then formula and finish to how long it must last","Wear Shoes":"match colour to your outfit, heel height to the venue surface, and support to how long you will stand"}.get(cat,"decide dress code and mood first, then silhouette, fabric and comfort in that order")
+    body=f'<div class="callout"><b>Quick answer:</b> For {kw}, {_qa}. This guide compares {len(PRODUCTS_BY_SLUG[slug])} Amazon picks with photos and buy links so you can shortlist fast.</div>'
+    body+=f'<div class="disclosure"><b>Affiliate disclosure:</b> As an Amazon Associate, Top Formal Wear earns from qualifying purchases made through links on this page, at no extra cost to you. Product photos are shown for identification; check Amazon for current price, sizes and availability.</div>'
     body+=f'<nav class="toc"><h2>Table of Contents</h2><ol>{toc}</ol></nav>'
     for i,(h,p) in enumerate(secs):
         body+=f'<h2 id="s{i+1}">{h}</h2><p>{p}</p>'
-        if i==3: body+=carousel(slug)+product_reviews(slug,kw,cat)
+        if i==3:
+            _rows="".join(f'<tr><td>{j+1}</td><td><a class="inline" href="{buy(a)}" target="_blank" rel="nofollow sponsored noopener">{html.escape(n)}</a></td><td>{html.escape(note)}</td></tr>' for j,(n,a,note,*_x) in enumerate(PRODUCTS_BY_SLUG[slug]))
+            body+=f'<div class="table-wrap"><table class="compare"><thead><tr><th>#</th><th>Pick</th><th>Why it made the list</th></tr></thead><tbody>{_rows}</tbody></table></div>'
+            body+=carousel(slug)+product_reviews(slug,kw,cat)
         if i==1: body+=f'<div class="callout"><b>Stylist note:</b> {note_txt}.</div>'
+    body+=faq_html(faqs)
     words=len(body.split())
-    return body,words
+    return body,words,faqs
 def card(t,pre):
     slug,title,cat,imgid,kw,keys=t
     fsrc,falt=featured(slug,pre)
@@ -471,7 +507,7 @@ slides=""
 for t in TOPICS[:3]:
     fsrc,falt=featured(t[0]); slides+=f'<div class="slide"><img src="{fsrc}" alt="{falt}"><div class="slide-cap"><span class="tag">{t[2]}</span><h3>{t[1]}</h3><p>Amazon picks with photos, styling and fit guidance.</p><a class="btn light" href="blog/{t[0]}/">Read the Guide</a></div></div>'
 cats="".join(f'<a class="cat reveal" href="blog/"><img src="{featured(TOPICS[i%len(TOPICS)][0])[0]}" alt="{c}" loading="lazy"><span>{c}</span></a>' for i,c in enumerate(CATS))
-home=head(f"{BRAND} — Formal Dresses, Evening Gowns & Amazon Style Guides","Top Formal Wear: formal dress guides with Amazon affiliate picks, product photos, TOC and styling advice for every occasion.","/","")+f"""
+home=head(f"{BRAND} — Formal Dresses, Evening Gowns & Amazon Style Guides","Top Formal Wear: formal dress guides with Amazon affiliate picks, product photos, TOC and styling advice for every occasion.","/","",extra=[itemlist_schema("Latest formal wear guides",[(t[1],f"{BASE}/blog/{t[0]}/") for t in TOPICS[:12]])])+f"""
 <main><div class="hero"><div class="blob blob1"></div><div class="blob blob2"></div><div class="wrap"><div class="hero-grid">
 <div><p class="eyebrow">Formal Wear Style Blog</p><h1>Dress like the <em>main character</em> of the evening</h1>
 <p class="lead">Evening gowns, prom dresses, wedding guest style and more — every guide with Amazon product picks, photos and buy links.</p>
@@ -487,23 +523,24 @@ home=head(f"{BRAND} — Formal Dresses, Evening Gowns & Amazon Style Guides","To
 <div class="grid">{''.join(card(t,'') for t in TOPICS[:12])}</div>
 <p style="text-align:center;margin-top:36px"><a class="btn" href="blog/">View All Articles</a></p></div></section></main>"""+foot("")
 write("index.html",home)
-blog=head(f"Formal Wear Blog — Amazon Dress Guides | {BRAND}","All Top Formal Wear articles with Amazon picks, product photos, TOC and styling guidance.","/blog/","../")+f"""
+blog=head(f"Formal Wear Blog — Amazon Dress Guides | {BRAND}","All Top Formal Wear articles with Amazon picks, product photos, TOC and styling guidance.","/blog/","../",crumbs=[("Home","/"),("Blog","/blog/")],extra=[{"@type":"CollectionPage","name":"Formal Wear Blog","url":BASE+"/blog/"},itemlist_schema("All formal wear guides",[(t[1],f"{BASE}/blog/{t[0]}/") for t in TOPICS])])+f"""
 <main><div class="page-hero"><div class="wrap"><p class="eyebrow">The Blog</p><h1>Formal wear, <em>beautifully explained</em></h1>
 <p>Every article includes Amazon product picks with photos, a product carousel and a table of contents.</p></div></div>
 <section style="padding-top:30px"><div class="wrap"><div class="grid">{''.join(card(t,'../') for t in TOPICS)}</div></div></section></main>"""+foot("../")
 write("blog/index.html",blog)
 for idx,t in enumerate(TOPICS):
     slug,title,cat,imgid,kw,keys=t
-    body,words=article_body(t,idx)
+    body,words,faqs=article_body(t,idx)
     _d={'Wear Makeup':'shades, finishes, application and wear tips','Wear Watches':'case sizes, movements, water resistance and styling tips','Wear Jewelry':'sizes, straps, materials and styling tips','Wear Hair':'ingredients, hair types, application and routine tips','Wear Nails':'shapes, shades, finishes and application tips','Wear Shoes':'shoe colours, heel heights, comfort and styling tips'}.get(cat,'silhouettes, fabrics, styling, fit tips')
     desc=f"{title} guide: {_d} and Amazon picks with product photos and buy links."
+    if len(desc)>160: desc=f"{title[:97].rsplit(' ',1)[0]}: {_d}, Amazon picks with photos."[:160].rsplit(' ',1)[0].rstrip(' ,:')+"."
     same=[x for x in TOPICS if x[2]==cat and x[0]!=slug]
     rel=(same+[TOPICS[(idx+1)%len(TOPICS)],TOPICS[(idx+2)%len(TOPICS)],TOPICS[(idx+3)%len(TOPICS)]])[:3]
     _save="so your hair routine shortlist stays in one place." if cat=="Wear Hair" else ("so your manicure shortlist stays in one place." if cat=="Wear Nails" else "so it is ready when your invitation arrives.")
     _relh="More <em>guides</em> to explore" if cat in ("Wear Hair","Wear Nails") else "More formal <em>inspiration</em>"
-    fsrc,falt=featured(slug,"../../"); page=head(title,desc,f"/blog/{slug}/","../../",BASE+f"/assets/featured/{slug}.jpg",article=True)+f"""
+    fsrc,falt=featured(slug,"../../"); page=head(title,desc,f"/blog/{slug}/","../../",BASE+f"/assets/featured/{slug}.jpg",article=True,crumbs=[("Home","/"),("Blog","/blog/"),(title,f"/blog/{slug}/")],extra=[faq_schema(faqs),itemlist_schema(title,[(n,buy(a)) for n,a,*_x in PRODUCTS_BY_SLUG[slug]])])+f"""
 <main><article class="article"><div class="wrap" style="width:100%">
-<p class="meta"><a href="../">Blog</a> &middot; {cat} &middot; December 21, 2026</p>
+<p class="meta"><a href="../../">Home</a> &rsaquo; <a href="../">Blog</a> &rsaquo; {cat} &middot; December 21, 2026 &middot; Updated {TODAY}</p>
 <h1>{title}</h1>
 <p style="font-size:1.18rem;color:var(--muted)">{desc}</p>
 <figure class="article-hero"><img src="{fsrc}" alt="{falt}"><figcaption>{falt}</figcaption></figure>
@@ -516,23 +553,24 @@ for idx,t in enumerate(TOPICS):
 for _dup,_canon in REDIRECTS.items():
     _url=f"{BASE}/blog/{_canon}/"
     write(f"blog/{_dup}/index.html",f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Redirecting | {BRAND}</title><meta name="robots" content="noindex"><link rel="canonical" href="{_url}"><meta http-equiv="refresh" content="0; url={_url}"></head><body><p>This guide has moved to <a href="{_url}">{_url}</a>.</p><script>location.replace("{_url}")</script></body></html>""")
-about=head(f"About {BRAND}","About Top Formal Wear, a Pinterest-first formal style blog with Amazon affiliate guides.","/about/","../")+f"""
+about=head(f"About {BRAND}","About Top Formal Wear, a Pinterest-first formal style blog with Amazon affiliate guides.","/about/","../",crumbs=[("Home","/"),("About","/about/")],extra=[{"@type":"AboutPage","name":f"About {BRAND}","url":BASE+"/about/"}])+f"""
 <main><div class="page-hero"><div class="wrap"><p class="eyebrow">About Us</p><h1>Elegance, <em>without the guesswork</em></h1>
 <p>Top Formal Wear helps women choose formal dresses with honest fit, fabric and styling guidance. Every article features Amazon picks with product photos.</p></div></div>
 <section style="padding-top:20px"><div class="wrap" style="max-width:820px">
+<h2>How our guides are made</h2><p style="font-size:1.08rem;color:#43254a">Each guide starts from a real occasion or styling question, compares Amazon options with product photos, and explains fit, fabric, colour and comfort in plain language. We never print prices, ratings or reviews we cannot verify, because Amazon prices and stock change often; the buy links always show the current details. Duplicate topics are merged into one canonical guide so readers land on a single, maintained page.</p>
 <h2>Affiliate disclosure</h2><p style="font-size:1.08rem;color:#43254a">As an Amazon Associate we earn from qualifying purchases made through links on this site, at no extra cost to you. Prices and availability change on Amazon, so always check the product page before buying.</p>
 </div></section></main>"""+foot("../")
 write("about/index.html",about)
 def legal(title,desc,path,eyebrow,h1,sections):
     body="".join(f"<h2>{h}</h2>"+"".join(f"<p style=\"font-size:1.08rem;color:#43254a\">{p}</p>" for p in ps) for h,ps in sections)
-    return head(title,desc,path,"../")+f"""
+    return head(title,desc,path,"../",crumbs=[("Home","/"),(eyebrow,path)])+f"""
 <main><div class="page-hero"><div class="wrap"><p class="eyebrow">{eyebrow}</p><h1>{h1}</h1>
-<p>Last updated: December 21, 2026</p></div></div>
+<p>Last updated: {TODAY}</p></div></div>
 <section style="padding-top:20px"><div class="wrap" style="max-width:820px">{body}</div></section></main>"""+foot("../")
 privacy=legal(f"Privacy Policy | {BRAND}","Privacy Policy for Top Formal Wear: what data this site collects, Amazon affiliate links and third-party services.","/privacy-policy/","Privacy Policy","Your privacy, <em>plainly explained</em>",[
  ("Who we are",[f"{BRAND} ({DOMAIN}) is a style blog that publishes formal wear guides with product picks. We do not sell products directly, take payments, or run user accounts on this site."]),
  ("Information we collect",["We do not ask you to create an account, and this site has no contact or checkout forms, so we do not collect names, email addresses or payment details from visitors. Like most websites, our hosting provider may record standard server log data such as IP address, browser type, pages visited and timestamps for security and operation."]),
- ("Cookies and affiliate links",["This site itself does not set advertising or analytics cookies. Product links on this site are Amazon affiliate links: when you click one, Amazon may place cookies on your device to track the referral, under Amazon's own privacy policy. As an Amazon Associate we earn from qualifying purchases made through those links, at no extra cost to you."]),
+ ("Cookies and affiliate links",[("We use Google Analytics to understand which guides readers use; Google Analytics may set cookies on your device under Google's own privacy policy. " if GA_ID else "This site itself does not set advertising or analytics cookies. ")+"Product links on this site are Amazon affiliate links: when you click one, Amazon may place cookies on your device to track the referral, under Amazon's own privacy policy. As an Amazon Associate we earn from qualifying purchases made through those links, at no extra cost to you."]),
  ("Third-party services",["Pages load fonts from Google Fonts and product images from Amazon, and link out to Pinterest and Amazon. Those services may collect data such as your IP address when content loads or when you visit them, under their own privacy policies. We do not control their data practices."]),
  ("How information is used",["Any log data is used only to operate, secure and improve the site. We do not sell personal information."]),
  ("Your choices",["You can block or delete cookies in your browser settings, including cookies set by Amazon after clicking an affiliate link. Blocking cookies does not stop you reading this site."]),
@@ -554,9 +592,24 @@ terms=legal(f"Terms of Service | {BRAND}","Terms of Service for Top Formal Wear:
  ("Contact",[f"Questions about these terms can be sent to us through our <a class=\"inline\" href=\"{PINTEREST}\" target=\"_blank\" rel=\"noopener\">Pinterest profile</a>."]),
 ])
 write("terms-of-service/index.html",terms)
-write("404.html",head(f"Page Not Found | {BRAND}","Page not found.","/404/","")+f'<main><div class="page-hero"><div class="wrap"><p class="eyebrow">404</p><h1>This dress <em>left the party</em></h1><p style="margin-top:30px"><a class="btn" href="blog/">Browse the Blog</a></p></div></div></main>'+foot(""))
+write("404.html",head(f"Page Not Found | {BRAND}","Page not found.","/404/","",noindex=True)+f'<main><div class="page-hero"><div class="wrap"><p class="eyebrow">404</p><h1>This dress <em>left the party</em></h1><p style="margin-top:30px"><a class="btn" href="blog/">Browse the Blog</a></p></div></div></main>'+foot(""))
 urls=["/","/blog/","/about/","/privacy-policy/","/terms-of-service/"]+[f"/blog/{t[0]}/" for t in TOPICS]
-write("sitemap.xml",'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>{BASE}{u}</loc><lastmod>{DATE}</lastmod></url>\n" for u in urls)+"</urlset>\n")
-write("robots.txt",f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
-write("llms.txt",f"# {BRAND}\n> Formal wear guides with Amazon affiliate picks. Pinterest {PINTEREST}\n\n## Guides\n"+"".join(f"- [{t[1]}]({BASE}/blog/{t[0]}/)\n" for t in TOPICS))
+_img={f"/blog/{t[0]}/":f"{BASE}/assets/featured/{t[0]}.jpg" for t in TOPICS}
+write("sitemap.xml",'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+"".join(f"<url><loc>{BASE}{u}</loc><lastmod>{TODAY}</lastmod>"+(f"<image:image><image:loc>{_img[u]}</image:loc></image:image>" if u in _img else "")+"</url>\n" for u in urls)+"</urlset>\n")
+_AI=["GPTBot","ChatGPT-User","OAI-SearchBot","ClaudeBot","anthropic-ai","PerplexityBot","Google-Extended","CCBot","Applebot-Extended","Meta-ExternalAgent","Amazonbot"]
+write("robots.txt","User-agent: *\nAllow: /\n\n"+"".join(f"User-agent: {b}\nAllow: /\n\n" for b in _AI)+f"Sitemap: {BASE}/sitemap.xml\n")
+_llms=[f"# {BRAND}",f"> Formal wear, makeup, watches, shoes, jewelry, hair, nails and skin care guides with Amazon affiliate picks, product photos, comparison tables and FAQs. Pinterest {PINTEREST}","","Top Formal Wear helps readers choose occasion outfits and beauty products with fit, fabric, colour and comfort guidance. Every guide compares Amazon picks with photos and buy links; prices are never printed because they change on Amazon. As an Amazon Associate we earn from qualifying purchases.","","## Key pages",f"- [Home]({BASE}/): latest formal wear guides",f"- [Blog]({BASE}/blog/): all {len(TOPICS)} guides",f"- [About]({BASE}/about/): how guides are made and affiliate disclosure",f"- [Privacy Policy]({BASE}/privacy-policy/)",f"- [Terms of Service]({BASE}/terms-of-service/)",""]
+for _c in CATS:
+    _ct=[t for t in TOPICS if t[2]==_c]
+    if not _ct: continue
+    _llms.append(f"## {_c} guides")
+    _llms += [f"- [{t[1]}]({BASE}/blog/{t[0]}/)" for t in _ct]+[""]
+write("llms.txt","\n".join(_llms))
+_full=[f"# {BRAND} — full guide index",f"> All {len(TOPICS)} canonical guides with their compared Amazon picks. Pinterest {PINTEREST}",""]
+for t in TOPICS:
+    _full.append(f"## {t[1]}")
+    _full.append(f"URL: {BASE}/blog/{t[0]}/ | Category: {t[2]}")
+    _full.append("Picks compared: "+", ".join(n for n,*_x in PRODUCTS_BY_SLUG[t[0]]))
+    _full.append("")
+write("llms-full.txt","\n".join(_full))
 print("DONE",len(urls))

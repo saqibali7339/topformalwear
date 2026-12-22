@@ -161,3 +161,9 @@ nav.open{display:flex}
 header{padding:12px 18px}
 .marquee{transform:none}
 }
+.mega-h{font-family:var(--serif);color:var(--purple);font-size:1.05rem;margin-bottom:10px;font-weight:600}
+.foot-h{font-family:var(--serif);font-size:1.05rem;margin-bottom:12px;font-weight:600}
+.table-wrap{overflow-x:auto;margin:24px 0}
+table.compare{width:100%;border-collapse:collapse;font-size:.98rem}
+table.compare th,table.compare td{border:1px solid rgba(67,37,74,.18);padding:10px 12px;text-align:left;vertical-align:top}
+table.compare th{background:rgba(67,37,74,.07);font-family:var(--serif)}
