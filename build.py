@@ -4,8 +4,8 @@ import os, json, html, shutil, datetime
 ROOT=os.path.dirname(os.path.abspath(__file__))
 BRAND="Top Formal Wear"; DOMAIN="topformalwear.cv"; BASE=f"https://{DOMAIN}"
 PINTEREST="https://www.pinterest.com/topformalwear/"; TAG="nidaparveen0b-20"; DATE="2026-12-21"; TODAY=datetime.date.today().isoformat()
-GA_ID=""  # GA4 measurement ID, set only from real GA UI (G-...)
-GSC_META=""  # Search Console HTML-tag verification content, set only from real GSC UI
+GA_ID="G-BS06KYJSHP"  # GA4 measurement ID, set only from real GA UI (G-...)
+GSC_META="Zi4fDqnexfqNvSzOrzf86xMfMkEXWJ-UEdVvjsjGmHI"  # Search Console HTML-tag verification content, set only from real GSC UI
 def uns(pid,w=1200): return f"https://images.unsplash.com/photo-{pid}?auto=format&fit=crop&w={w}&q=80"
 def amz_img(asin): return f"https://m.media-amazon.com/images/P/{asin}.01._SCLZZZZZZZ_.jpg"
 def buy(asin): return f"https://www.amazon.com/dp/{asin}?tag={TAG}"
