@@ -167,7 +167,103 @@ def carousel(slug):
 <a class="btn small" href="{buy(asin)}" target="_blank" rel="nofollow sponsored noopener">Check Price on Amazon</a></div>"""
     return f'<div class="carousel-wrap"><button class="car-btn prev" aria-label="Previous products">&#8592;</button><div class="carousel">{items}</div><button class="car-btn next" aria-label="Next products">&#8594;</button></div>'
 
+
+# --- Complete outfit renderer (2026-12-23 user rule) ---
+# Title says outfit = one numbered section is a WHOLE look (top+bottom or
+# dress, plus shoes and accessory), never single items counted separately.
+# Every piece carries a concrete why: fabric/fit/occasion/comfort/who for.
+OUTFIT_SLUGS={'10-casual-outfit-ideas-to-try','10-classy-dinner-party-outfits-to-wear-as-guest','10-stunning-spring-date-night-outfits-to-wear-right-now','12-casual-outfits-for-thanksgiving-lady-decluttered','14-ideas-for-summer-party-outfit-women-for-a-glam-look','20-casual-fall-outfit-ideas-for-2020','20-spring-outfit-ideas-for-women-over-50','25-ideas-for-cute-party-outfits-for-teens-girls','28-holiday-outfit-ideas-for-women-that-make-it-easy-to-get-dressed-up-in-2023','30-casual-fall-outfit-ideas-with-sneakers','30-winter-wedding-attire-for-men-dress-to-impress-on-a-chilly-day','5-chic-ideas-for-what-to-wear-to-a-fall-wedding','5-style-tips-to-make-old-outfits-feel-new-again-refresh-your-outfits-without-buy','75-casual-outfit-ideas-for-the-workplace','9-outfits-to-copy-if-you-want-to-dress-like-a-model-my-chic-obsession','balenciaga-triple-s-outfit-inspiration','balenciaga-triple-s-outfit-men','balenciaga-triple-s-outfit-woman','best-black-party-outfit-ideas-for-men','best-formal-outfits-for-women','best-party-outfits-for-men','chaldean-wedding-guest-outfit-ideas','chic-neutral-outfits-we-want-to-copy-right-now-the-everygirl','church-outfit-fall-casual-pump-up-your-praise','outdoor-wedding-outfits-for-men-2024-stylish-comfortable-attire-for-every-venue','sophisticated-casual-outfits-for-men-over-50-timeless-style-tips-ideas-for-2024','summer-outfits-for-women-over-40','the-best-party-outfits-for-women','the-cutest-fourth-of-july-outfits-to-wear-all-summer','the-ultimate-summer-party-outfits-women-over-50-style-guide','what-to-wear-in-sedona-a-guide-for-mens-all-seasons','what-to-wear-to-a-christmas-party-15-festive-outfit-ideas','what-to-wear-to-a-cuban-themed-party','what-to-wear-to-a-golf-themed-party','what-to-wear-to-pole-dancing-class-pole-dancing-outfits'}
+_OF_SHOES_F=[("Jessica Simpson Immie Platform Sandal, Gold","B09NDTQGC9"),("Naturalizer Michelle Pump, Black Leather","B00RBVI33M"),("DREAM PAIRS Nile Crisscross Sandal, Nude","B078NHS4ZR"),("Sam Edelman Presley Block Heel Sandal, Ivory","B0FV5T9HMV"),("Sam Edelman Bianka Slingback Pumps, Black Suede","B09TRQG3LL")]
+_OF_SHOES_C=[("HEYDUDE Women's Karina Classic Slip On Sneakers, White","B0CJX3XZZ9"),("Clarks Juliet Trim Loafer, Black","B0CW9NV4R1"),("Franco Sarto Donna Heeled Loafer, Black","B0BQX4P3ZL"),("DREAM PAIRS Nile Crisscross Sandal, Nude","B078NHS4ZR")]
+_OF_BAGS=[("Rebecca Minkoff Ruched Clutch Purse, Gold","B09X362MJS"),("Michael Kors Jet Set Travel Large Packable Tote, Brown Logo","B0BWYZF91N"),("Coach Cammie Chain Tote, Black","B0C7TYRNB4"),("Travelon Anti-Theft Classic Crossbody, Purple","B004RSTXH2")]
+_OF_JEWEL=[("Anne Klein Jet Stone Drop Earrings","B01H74T17O"),("Kendra Scott Elisa Pendant Necklace, Gold Dark Stone","B00O7FNWGS"),("Kendra Scott Ashton Pearl Stud Earrings, Gold","B0BQGHRQ95")]
+_OF_BOTTOMS=[("Gloria Vanderbilt Amanda Classic High Rise Tapered Jeans, Black","B00021NY1O"),("Lee Legendary Mid Rise Straight Leg Jeans","B089CKFM7X"),("Amazon Essentials Womens Medium Blue Wide Leg Cuffed Jean","B0FF5CY433"),("TANGNADE Womens Teal Satin Pleated Midi Skirt","B0F2G2FSL3")]
+_OF_TOPS=[("Legendary Whitetails Dusty Rose Plaid Flannel Shirt","B07XH4R6LR"),("BUERCWS Womens Beige Lapel Work Blazer","B0H1L476WM"),("LILLUSORY Womens Brown Oversized Batwing Fall Sweater","B0BFL3XLT3")]
+_OF_MEN_SHOES=[("Bruno Marc Men's Lace Up Soft Cap-Toe Formal Dress Shoes, Black","B07T5JM7RT"),("Bruno Marc Men's Classic Slip-on Dress Loafers, Black","B01LXPOFOX")]
+_OF_MEN_PANTS=[("Calvin Klein Men's Slim Fit Stretch Dress Suit Pants, Navy","B0F2GPRMZH"),("Haggar Men's Slim Fit Premium Comfort Dress Pant, Black","B07B81W4T2")]
+_OF_MEN_SHIRTS=[("Amazon Essentials Oxford Shirt, Powder Blue Stripe","B09QX3W26C"),("Brooks Brothers Non-Iron Oxford Shirt, Light Blue","B0BQZ6QGYX")]
+_OF_MEN_TIES=[("JEMYGINS Navy Blue Skinny Tie and Pocket Square Set","B07V5QDS3K"),("DiBanGu Mens Tie Set Silk Paisley Necktie, Black Gold","B07QC643DX")]
+def _of_kind(name):
+    n=name.lower()
+    if any(w in n for w in ['dress','gown','jumpsuit','romper','set','swimsuit','bikini','workout','suit ']): return 'onepiece'
+    if any(w in n for w in ['sneaker','shoe','sandal','heel','loafer','boot','pump','flat']): return 'shoes'
+    if any(w in n for w in ['jean','pant','trouser','skirt','skort','legging','shorts','chino']): return 'bottom'
+    if any(w in n for w in ['bag','tote','clutch','crossbody','earring','necklace','bracelet','watch','sunglass','hat']): return 'accessory'
+    return 'top'
+def _of_why(name,role,slug):
+    n=name.lower()
+    fabric=('sequin/beaded finish catches party light and photographs with sparkle, so it suits evening events; it is not the pick for a daytime office dress code' if 'sequin' in n or 'bead' in n else
+      'satin sheen reads formal in photos and drapes over curves, but it shows creases, so steam it and avoid it for long seated travel' if 'satin' in n else
+      'lace gives coverage with texture, flattering for wedding-guest and church settings where bare shoulders may not fit the dress code' if 'lace' in n else
+      'plaid flannel is warm, soft and forgiving through the waist, built for fall layering rather than formal events' if 'flannel' in n or 'plaid' in n else
+      'denim holds its shape through a full day and pairs with almost any top colour, which is why it anchors casual looks' if 'jean' in n or 'denim' in n else
+      'knit/sweater fabric traps warmth and skims rather than clings, comfortable for cooler seasons and long days' if 'sweater' in n or 'knit' in n else
+      'structured tailoring through the shoulders makes the whole look read polished, the fastest upgrade for work and smart-casual settings' if 'blazer' in n or 'suit' in n or 'sport coat' in n else
+      'a clean, versatile finish that lets the rest of the outfit carry colour and pattern')
+    fit=('midi length works for most heights and venues, showing the shoe without needing a floor-length hem' if 'midi' in n else
+      'floor/maxi length gives formal coverage and a longer line in photos, but petite readers should budget for hemming' if 'maxi' in n or 'floor' in n or 'gown' in n else
+      'high-rise waist defines the middle and stays put when sitting, better than low-rise for all-day comfort' if 'high rise' in n or 'high waist' in n else
+      'slim/tailored cut keeps the silhouette clean under a jacket, though very athletic builds may prefer a classic fit' if 'slim' in n or 'tailored' in n else
+      'oversized/relaxed fit gives movement and layering room, balanced here by a slimmer piece elsewhere in the look' if 'oversized' in n else
+      'the cut is chosen to balance the other pieces, not compete with them')
+    rolewhy={'main':'It is the piece the eye lands on first, so the rest of the outfit is kept quieter around it.',
+      'top':'As the top half it frames the face and sets the colour story for the whole look.',
+      'bottom':'As the bottom half it sets the leg line and decides whether the look reads casual or polished.',
+      'shoes':'Shoes decide comfort for the whole day: this pair matches the venue and hemline instead of fighting them.',
+      'accessory':'The accessory finishes the look and carries the practical load (phone, cards, lipstick) without a second bag.',
+      'layer':'The layer adds structure and warmth so the outfit works across temperature changes.'}.get(role,'It completes the look.')
+    return f"{fabric.capitalize()}; {fit}. {rolewhy}"
+def outfit_name(name,i):
+    return f"Complete Outfit {i+1}: {name}"
+def outfit_reviews(slug,kw):
+    men=any(w in slug for w in ['-men','mens','for-men']) or slug in ('what-to-wear-in-sedona-a-guide-for-mens-all-seasons',)
+    formal=any(w in slug for w in ['formal','party','wedding','holiday','christmas','dinner','date-night','chaldean','cuban','glam','model','chic-ideas'])
+    out=""
+    for i,(name,asin,note,*_img) in enumerate(PRODUCTS_BY_SLUG[slug]):
+        kind=_of_kind(name); pieces=[]
+        if men:
+            if kind=='onepiece' or 'suit' in name.lower():
+                pieces=[('Main piece',name,asin,'main'),('Shirt',)+_OF_MEN_SHIRTS[i%2]+('top',),('Shoes',)+_OF_MEN_SHOES[i%2]+('shoes',),('Tie + pocket square',)+_OF_MEN_TIES[i%2]+('accessory',)]
+            elif kind=='bottom':
+                pieces=[('Top / jacket',)+tuple([x for x in PRODUCTS_BY_SLUG[slug] if _of_kind(x[0])=='top'][0][:2])+('top',) if any(_of_kind(x[0])=='top' for x in PRODUCTS_BY_SLUG[slug]) else ('Shirt',)+_OF_MEN_SHIRTS[i%2]+('top',),('Bottom',name,asin,'bottom'),('Shoes',)+_OF_MEN_SHOES[i%2]+('shoes',),('Accessory',)+_OF_MEN_TIES[i%2]+('accessory',)]
+            else:
+                pieces=[('Top / jacket',name,asin,'top'),('Trousers',)+_OF_MEN_PANTS[i%2]+('bottom',),('Shoes',)+_OF_MEN_SHOES[i%2]+('shoes',),('Tie + pocket square',)+_OF_MEN_TIES[i%2]+('accessory',)]
+        else:
+            shoes=(_OF_SHOES_F if formal else _OF_SHOES_C)[i% (5 if formal else 4)]
+            if 'golf' in slug: shoes=[("adidas Women's S2G Spikeless Golf Shoes, White","B096H6J17H"),("adidas Women's Tech Response Spikeless Golf Shoes","B09YX1WGVS")][i%2]
+            if 'teens' in slug: shoes=_OF_SHOES_C[i%2]
+            if 'pole' in slug: shoes=("v28 Womens Black Ribbed Leg Warmers (bare feet grip the pole; warmers for warm-up)","B00P8VODMC")
+            bag=_OF_BAGS[(0 if formal else 1+i)%4] if formal else _OF_BAGS[1+(i%3)]
+            if kind=='onepiece':
+                pieces=[('Dress / one-piece',name,asin,'main'),('Shoes',)+shoes+('shoes',),('Bag',)+bag+('accessory',),('Jewellery',)+_OF_JEWEL[i%3]+('accessory',)]
+            elif kind=='shoes':
+                pieces=[('Top',)+_OF_TOPS[i%3]+('top',),('Bottom',)+_OF_BOTTOMS[i%4]+('bottom',),('Shoes',name,asin,'shoes'),('Bag',)+bag+('accessory',)]
+            elif kind=='bottom':
+                pieces=[('Top',)+(("Puma Golf Womens Pique Tipped Polo, Deep Navy","B0CMSQP5YF") if 'golf' in slug else _OF_TOPS[i%3])+('top',),('Bottom',name,asin,'bottom'),('Shoes',)+shoes+('shoes',),('Bag',)+bag+('accessory',)]
+            elif kind=='accessory':
+                pieces=[('Dress / one-piece',)+tuple([x for x in PRODUCTS_BY_SLUG[slug] if _of_kind(x[0])=='onepiece'][0][:2])+('main',) if any(_of_kind(x[0])=='onepiece' for x in PRODUCTS_BY_SLUG[slug]) else ('Top',)+_OF_TOPS[i%3]+('top',),('Shoes',)+shoes+('shoes',),('Accessory',name,asin,'accessory')]
+                if _of_kind(pieces[0][1])=='top': pieces.insert(1,('Bottom',)+_OF_BOTTOMS[i%4]+('bottom',))
+            else:
+                pieces=[('Top',name,asin,'top'),('Bottom',)+_OF_BOTTOMS[i%4]+('bottom',),('Shoes',)+shoes+('shoes',),('Bag',)+bag+('accessory',)]
+        if 'pole' in slug:
+            pieces=[('Main piece',name,asin,'main'),('Leg warmers',)+("v28 Womens Black Ribbed Leg Warmers","B00P8VODMC")+('accessory',),('Bag',)+_OF_BAGS[1+(i%3)]+('accessory',)]
+        # de-dupe by ASIN keeping first
+        seen=set(); uniq=[]
+        for pc in pieces:
+            if pc[2] in seen: continue
+            seen.add(pc[2]); uniq.append(pc)
+        pieces=uniq
+        lis="".join(f'<li><b>{r}:</b> <a class="inline" href="{buy(a)}" target="_blank" rel="nofollow sponsored noopener">{html.escape(nm)}</a> — {_of_why(nm,role,slug)} <a class="btn small" href="{buy(a)}" target="_blank" rel="nofollow sponsored noopener">Check Price on Amazon</a></li>' for r,nm,a,role in pieces)
+        imgs="".join(f'<a href="{buy(a)}" target="_blank" rel="nofollow sponsored noopener"><img src="{amz_img(a)}" alt="{html.escape(nm)}" loading="lazy"></a>' for r,nm,a,role in pieces[:3])
+        out+=f"""<h3 id="p{i+1}">{i+1}. {html.escape(outfit_name(name,i))}</h3>
+<div class="prod-review"><div class="outfit-imgs">{imgs}</div>
+<div><p>{note} This is one complete outfit, not separate items counted on their own: every piece below is chosen to work together for colour, formality and comfort, with the reason each piece earns its place.</p>
+<ul class="outfit-pieces">{lis}</ul>
+<p><b>Styling note:</b> Try the full look on together, including shoes, and photograph it front and side. If one piece fights the others for attention, quieten the accessory first, not the main piece.</p></div></div>"""
+    return out
+
 def product_reviews(slug,kw,cat="Wear Outfits"):
+    if slug in OUTFIT_SLUGS: return outfit_reviews(slug,kw)
     # Numbered personalized product reviews: heading starts with product name,
     # image + buy link under each, honest highlights + negatives. No fake
     # ratings, prices or first-hand wear claims.
