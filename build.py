@@ -186,15 +186,15 @@ _OF_MEN_TIES=[("JEMYGINS Navy Blue Skinny Tie and Pocket Square Set","B07V5QDS3K
 def _of_kind(name):
     n=name.lower()
     if any(w in n for w in ['dress','gown','jumpsuit','romper','set','swimsuit','bikini','workout','suit ']): return 'onepiece'
-    if any(w in n for w in ['sneaker','shoe','sandal','heel','loafer','boot','pump','flat']): return 'shoes'
+    if any(w in n for w in ['sneaker','shoe','sandal','heel','loafer','boot','pump','flat','slingback','mule','clog']): return 'shoes'
     if any(w in n for w in ['jean','pant','trouser','skirt','skort','legging','shorts','chino']): return 'bottom'
-    if any(w in n for w in ['bag','tote','clutch','crossbody','earring','necklace','bracelet','watch','sunglass','hat']): return 'accessory'
+    if any(w in n for w in ['bag','tote','clutch','crossbody','earring','necklace','bracelet','watch','sunglass','hat','tissot','seiko','casio']): return 'accessory'
     return 'top'
 def _of_why(name,role,slug):
     n=name.lower()
     fabric=('sequin/beaded finish catches party light and photographs with sparkle, so it suits evening events; it is not the pick for a daytime office dress code' if 'sequin' in n or 'bead' in n else
       'satin sheen reads formal in photos and drapes over curves, but it shows creases, so steam it and avoid it for long seated travel' if 'satin' in n else
-      'lace gives coverage with texture, flattering for wedding-guest and church settings where a more covered look fits the dress code' if 'lace' in n else
+      'lace gives coverage with texture, flattering for wedding-guest and church settings where a more covered look fits the dress code' if ' lace' in n or n.startswith('lace') else
       'plaid flannel is warm, soft and forgiving through the waist, built for fall layering rather than formal events' if 'flannel' in n or 'plaid' in n else
       'denim holds its shape through a full day and pairs with almost any top colour, which is why it anchors casual looks' if 'jean' in n or 'denim' in n else
       'knit/sweater fabric traps warmth and skims rather than clings, comfortable for cooler seasons and long days' if 'sweater' in n or 'knit' in n else
@@ -210,7 +210,7 @@ def _of_why(name,role,slug):
       'top':'As the top half it frames the face and sets the colour story for the whole look.',
       'bottom':'As the bottom half it sets the leg line and decides whether the look reads casual or polished.',
       'shoes':'Shoes decide comfort for the whole day: this pair matches the venue and hemline instead of fighting them.',
-      'accessory':'The accessory finishes the look and carries the practical load (phone, cards, lipstick) without a second bag.',
+      'accessory':('The jewellery adds light near the face; I keep it to one statement piece so it does not fight the neckline.' if any(w in n for w in ['earring','necklace','bracelet']) else 'The bag finishes the look and carries phone, cards and keys without a second bag.'),
       'layer':'The layer adds structure and warmth so the outfit works across temperature changes.'}.get(role,'It completes the look.')
     return f"I pick this piece because {fabric}; {fit}. {rolewhy} My honest limit: if this does not match your dress code or season, I would skip it rather than force the look."
 def outfit_name(name,i):
@@ -239,8 +239,9 @@ def outfit_reviews(slug,kw):
             shoes=(_OF_SHOES_F if formal else _OF_SHOES_C)[i% (5 if formal else 4)]
             if 'golf' in slug: shoes=[("adidas Women's S2G Spikeless Golf Shoes, White","B096H6J17H"),("adidas Women's Tech Response Spikeless Golf Shoes","B09YX1WGVS")][i%2]
             if 'teens' in slug: shoes=_OF_SHOES_C[i%2]
+            if 'sneakers' in slug: shoes=_OF_SHOES_C[0]
             if 'pole' in slug: shoes=("v28 Womens Black Ribbed Leg Warmers (bare feet grip the pole; warmers for warm-up)","B00P8VODMC")
-            bag=_OF_BAGS[(0 if formal else 1+i)%4] if formal else _OF_BAGS[1+(i%3)]
+            bag=_OF_BAGS[i%2] if formal else _OF_BAGS[1+(i%2)]
             if kind=='onepiece':
                 pieces=[('Dress / one-piece',name,asin,'main'),('Shoes',)+shoes+('shoes',),('Bag',)+bag+('accessory',),('Jewellery',)+_OF_JEWEL[i%3]+('accessory',)]
             elif kind=='shoes':
@@ -248,8 +249,7 @@ def outfit_reviews(slug,kw):
             elif kind=='bottom':
                 pieces=[('Top',)+(("Puma Golf Womens Pique Tipped Polo, Deep Navy","B0CMSQP5YF") if 'golf' in slug else _OF_TOPS[i%3])+('top',),('Bottom',name,asin,'bottom'),('Shoes',)+shoes+('shoes',),('Bag',)+bag+('accessory',)]
             elif kind=='accessory':
-                pieces=[('Dress / one-piece',)+tuple([x for x in PRODUCTS_BY_SLUG[slug] if _of_kind(x[0])=='onepiece'][0][:2])+('main',) if any(_of_kind(x[0])=='onepiece' for x in PRODUCTS_BY_SLUG[slug]) else ('Top',)+_OF_TOPS[i%3]+('top',),('Shoes',)+shoes+('shoes',),('Accessory',name,asin,'accessory')]
-                if _of_kind(pieces[0][1])=='top': pieces.insert(1,('Bottom',)+_OF_BOTTOMS[i%4]+('bottom',))
+                pieces=[('Top',)+_OF_TOPS[i%3]+('top',),('Bottom',)+_OF_BOTTOMS[i%4]+('bottom',),('Shoes',)+shoes+('shoes',),('Accessory',name,asin,'accessory')]
             else:
                 pieces=[('Top',name,asin,'top'),('Bottom',)+_OF_BOTTOMS[i%4]+('bottom',),('Shoes',)+shoes+('shoes',),('Bag',)+bag+('accessory',)]
         if 'pole' in slug:
