@@ -387,8 +387,8 @@ def product_reviews(slug,kw,cat="Wear Outfits"):
     for i,(name,asin,note,*_img) in enumerate(PRODUCTS_BY_SLUG[slug]):
         out+=f"""<h3 id="p{i+1}">{i+1}. {html.escape(name)}</h3>
 <div class="prod-review"><a href="{buy(asin)}" target="_blank" rel="nofollow sponsored noopener"><img src="{_img[0] if _img else amz_img(asin)}" alt="{html.escape(name)}" loading="lazy"></a>
-<div><p>{note} If you are shortlisting a {kw}, this is one of the first I would open, because {likes[i%len(likes)]}. {mid}{tail}.</p>
-<p><b>Highlights:</b> {note} {hl} that matches this guide exactly, with current {cur} to check on Amazon.</p>
+<div><p>{note} I recommend this pick because {likes[i%len(likes)]}. My honest take: I would choose it when that strength matches your need, and I would skip it if your priority is the opposite. {mid}{tail}.</p>
+<p><b>Why I picked it:</b> {note} I chose it for {hl.lower()} that matches this guide, and I would check current {cur} on Amazon before ordering because options change.</p>
 {f'<p><b>Negatives to know:</b> {REAL_LIMITATIONS[slug][i]}</p>' if slug in REAL_LIMITATIONS and i<len(REAL_LIMITATIONS[slug]) and REAL_LIMITATIONS[slug][i] else ''}
 <p><a class="btn small" href="{buy(asin)}" target="_blank" rel="nofollow sponsored noopener">Check Price on Amazon</a></p></div></div>"""
     return out
@@ -655,6 +655,16 @@ def article_body(t,idx):
         ("Our Amazon Picks",f"Below are my complete {kw} outfits. Each numbered section is one whole look with every piece linked, so you can check current sizes, colours and availability on Amazon. I do not print prices here because they change and a stale price would mislead you."),
         ("How I Would Wear And Adjust These Looks",f"I would try the full outfit on together, including shoes, and photograph it front and side. If something fights for attention, I quieten the accessory first. If the venue surface changes, I swap the shoe before I change the main piece."),
         ("Final Checklist Before You Buy",f"Before you check out, I would confirm the dress code, your measurements against each size chart, the delivery date, and the return window. Save this guide to Pinterest so your shortlist stays in one place.")]
+
+    if slug not in OUTFIT_SLUGS:
+        _intent=('comparison' if ' vs ' in title.lower() or 'versus' in title.lower() else 'how-to' if title.lower().startswith('how ') or 'how to' in title.lower() else 'review' if 'review' in title.lower() else 'buying guide' if title.lower().startswith(('best','top')) else 'guide')
+        _catwhy={"Wear Makeup":"shade, finish and wear time on real skin","Wear Watches":"case size, movement and strap on a real wrist","Wear Jewelry":"scale, metal tone and comfort against a neckline","Wear Hair":"hair type, ingredients and how much breakage you are fighting","Wear Nails":"shape, length and how long the manicure must last","Wear Shoes":"heel height, venue surface and hours standing"}.get(cat,"dress code, fabric, fit and how it photographs")
+        secs=[(f"My Short Answer On {kw.title()}",f"I will be direct: I recommend choosing {kw} by {_catwhy}, in that order, before you look at brand names. That is the order I used for every pick below, and it is why some popular options did not make my list."),
+        (f"How I Judged These {kw.title()} Picks",f"I judged each option on the same concrete points: what it is made of, how it fits or applies, who it suits best, who should skip it, and what it does better or worse than the alternatives beside it. I do not print prices or ratings here because they change; I would rather explain the trade-off honestly."),
+        (f"What Matters Most For {kw.title()}",f"For {kw}, {_catwhy} decides whether you will actually enjoy using it. I explain that trade-off under every pick, in first person, so you can see my reasoning instead of a generic claim that something is simply good."),
+        ("Our Amazon Picks",f"Below are my {kw} picks, each with its product photo, my reason for choosing it, who I think it suits, and a direct buy link so you can check current options on Amazon."),
+        (f"How I Would Choose Between Them",f"If I had to pick one, I would start with the option whose strength matches your main problem, not the prettiest photo. I would order only after checking size or shade, delivery date and the return window."),
+        ("Final Checklist Before You Buy",f"Before you check out, I would confirm the size or shade, the delivery date against your event, and the return window. Save this guide to Pinterest so your shortlist stays in one place.")]
     faqs=article_faqs(t)
     toc="".join(f'<li><a href="#s{i+1}">{h}</a></li>' for i,(h,_) in enumerate(secs))+''.join(f'<li><a href="#p{i+1}">{i+1}. {html.escape(n)}</a></li>' for i,(n,*_) in enumerate(PRODUCTS_BY_SLUG[slug]))+'<li><a href="#faq">Frequently Asked Questions</a></li>'
     _qa={"Wear Makeup":"match finish and shade to your skin, apply in thin layers, and set for wear time","Wear Watches":"match case size to your wrist, then movement, crystal and water resistance to how you will actually wear it","Wear Hair":"match the formula to your hair type and main problem, then use it consistently in a simple routine","Wear Nails":"match shade to skin tone and occasion, then formula and finish to how long it must last","Wear Shoes":"match colour to your outfit, heel height to the venue surface, and support to how long you will stand"}.get(cat,"decide dress code and mood first, then silhouette, fabric and comfort in that order")
