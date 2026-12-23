@@ -138,7 +138,7 @@ def head(title,desc,path,pre,image=None,article=False,extra=None,crumbs=None,noi
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{html.escape(title)}"><meta name="twitter:description" content="{html.escape(desc)}"><meta name="twitter:image" content="{og}"><link rel="icon" href="{pre}assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{pre}assets/style.css?v=6">{ga}<script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":graph})}</script></head><body>
+<link rel="stylesheet" href="{pre}assets/style.css?v=7">{ga}<script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":graph})}</script></head><body>
 <div class="cursor"></div><header><a class="logo" href="{pre if pre else './'}">Top <em>Formal</em> Wear</a>
 <button class="burger" aria-label="Menu">&#9776;</button><nav>
 <a href="{pre if pre else './'}">Home</a>
@@ -260,13 +260,20 @@ def outfit_reviews(slug,kw):
             if pc[2] in seen: continue
             seen.add(pc[2]); uniq.append(pc)
         pieces=uniq
-        lis="".join(f'<li><b>{r}:</b> <a class="inline" href="{buy(a)}" target="_blank" rel="nofollow sponsored noopener">{html.escape(nm)}</a> — {_of_why(nm,role,slug)} <a class="btn small" href="{buy(a)}" target="_blank" rel="nofollow sponsored noopener">Check Price on Amazon</a></li>' for r,nm,a,role in pieces)
-        imgs="".join(f'<a href="{buy(a)}" target="_blank" rel="nofollow sponsored noopener"><img src="{amz_img(a)}" alt="{html.escape(nm)}" loading="lazy"></a>' for r,nm,a,role in pieces[:3])
+        # Per-piece alternating rows (user order 2026-12-23): Top image
+        # left/content right, Bottom image right/content left, Shoes left,
+        # Accessory right; pattern repeats in every outfit heading.
+        rows="".join(
+            f'<div class="piece-row{" flip" if j%2 else ""}">'
+            f'<a class="piece-img" href="{buy(a)}" target="_blank" rel="nofollow sponsored noopener"><img src="{amz_img(a)}" alt="{html.escape(nm)}" loading="lazy"></a>'
+            f'<div class="piece-body"><h4>{r}: <a class="inline" href="{buy(a)}" target="_blank" rel="nofollow sponsored noopener">{html.escape(nm)}</a></h4>'
+            f'<p>{_of_why(nm,role,slug)}</p>'
+            f'<p><a class="btn small" href="{buy(a)}" target="_blank" rel="nofollow sponsored noopener">Check Price on Amazon</a></p></div></div>'
+            for j,(r,nm,a,role) in enumerate(pieces))
         out+=f"""<h3 id="p{i+1}">{i+1}. {html.escape(outfit_name(name,i))}</h3>
-<div class="prod-review{" flip" if i%2 else ""}"><div class="outfit-imgs">{imgs}</div>
-<div><p>{note} I recommend this as one complete outfit, not separate items counted on their own. I would wear these pieces together because I have matched them for colour, formality and comfort, and below I explain why each piece earns its place, who it suits, and where I would not wear it.</p>
-<ul class="outfit-pieces">{lis}</ul>
-<p><b>My styling note:</b> I would try the full look on together, including shoes, and photograph it front and side. If one piece fights the others for attention, quieten the accessory first, not the main piece.</p></div></div>"""
+<p class="outfit-intro">{note} I recommend this as one complete outfit, not separate items counted on their own. I would wear these pieces together because I have matched them for colour, formality and comfort, and below I explain why each piece earns its place, who it suits, and where I would not wear it.</p>
+{rows}
+<p class="outfit-note"><b>My styling note:</b> I would try the full look on together, including shoes, and photograph it front and side. If one piece fights the others for attention, quieten the accessory first, not the main piece.</p>"""
     return out
 
 def product_reviews(slug,kw,cat="Wear Outfits"):

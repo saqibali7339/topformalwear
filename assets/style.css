@@ -190,3 +190,23 @@ table.compare th{background:rgba(67,37,74,.07);font-family:var(--serif)}
 .outfit-imgs a:first-child img{aspect-ratio:4/5}
 .outfit-pieces li{margin:12px 0;line-height:1.6}
 @media(max-width:700px){.outfit-imgs a:first-child img{aspect-ratio:4/3;max-height:420px}}
+
+/* Per-piece alternating rows 2026-12-23: Top img left, Bottom img right,
+   Shoes img left, Accessory img right, repeat every outfit heading */
+.piece-row{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:28px;align-items:center;margin:18px 0;background:rgba(255,255,255,.62);border:1px solid var(--line);border-radius:26px;padding:22px;box-shadow:0 14px 36px rgba(59,16,66,.07)}
+.piece-row.flip{grid-template-columns:minmax(0,1fr) minmax(240px,300px)}
+.piece-row.flip>.piece-img{order:2}
+.piece-row.flip>.piece-body{order:1}
+.piece-img{display:block;overflow:hidden;border-radius:20px;min-width:0}
+.piece-img img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:20px;background:var(--pink2)}
+.piece-body{min-width:0}
+.piece-body h4{font-family:var(--serif);color:var(--purple);font-size:1.3rem;line-height:1.3;margin-bottom:10px}
+.piece-body p{margin-bottom:14px}
+.outfit-intro{margin-bottom:8px}
+.outfit-note{margin:6px 0 40px}
+@media(max-width:700px){
+.piece-row,.piece-row.flip{grid-template-columns:1fr;gap:18px;padding:18px;margin:14px 0}
+.piece-row.flip>.piece-img{order:0}
+.piece-row.flip>.piece-body{order:1}
+.piece-img img{aspect-ratio:4/3;max-height:420px}
+}
