@@ -7,7 +7,11 @@ PINTEREST="https://www.pinterest.com/topformalwear/"; TAG="nidaparveen0b-20"; DA
 GA_ID="G-BS06KYJSHP"  # GA4 measurement ID, set only from real GA UI (G-...)
 GSC_META="Zi4fDqnexfqNvSzOrzf86xMfMkEXWJ-UEdVvjsjGmHI"  # Search Console HTML-tag verification content, set only from real GSC UI
 def uns(pid,w=1200): return f"https://images.unsplash.com/photo-{pid}?auto=format&fit=crop&w={w}&q=80"
-def amz_img(asin): return f"https://m.media-amazon.com/images/P/{asin}.01._SCLZZZZZZZ_.jpg"
+# Amazon P-image endpoint returns a 1x1 blank gif for these variant ASINs
+# (audited 2026-12-23: 19 ASINs, 260 image slots). Use the real Amazon-hosted
+# product image for each instead; buy links keep the original ASIN + tag.
+IMG_OVERRIDE={'B0H1L476WM': 'https://m.media-amazon.com/images/I/513xrOjiCDL.jpg', 'B0BFL3XLT3': 'https://m.media-amazon.com/images/I/81q8JaX7-yL._AC_SL1500_.jpg', 'B0F2G2FSL3': 'https://m.media-amazon.com/images/I/81hjJqcFc2L.jpg', 'B0B49FP77B': 'https://m.media-amazon.com/images/I/81fmWq9RLuL.jpg', 'B0FX2NXHF9': 'https://m.media-amazon.com/images/I/61W5ksjcZAL._AC_SL1500_.jpg', 'B00P8VODMC': 'https://m.media-amazon.com/images/I/71OFht54cjL.jpg', 'B0GTNKMNDZ': 'https://m.media-amazon.com/images/I/71qfGTM0WTL._AC_SL1500_.jpg', 'B0GT35KV6J': 'https://m.media-amazon.com/images/I/71Vb8uOSy7L.jpg', 'B08F5C7LBM': 'https://m.media-amazon.com/images/I/71Lhz3eZAhL.jpg', 'B0FMK7361Q': 'https://m.media-amazon.com/images/I/61y1v2S3F2L.jpg', 'B0BQGHRQ95': 'https://m.media-amazon.com/images/I/51O1LFaw5yL._AC_SR768,1024_.jpg', 'B0GH1T295C': 'https://m.media-amazon.com/images/I/71LaUkW1ZRL._AC_SL3840_.jpg', 'B0B2W2YPXB': 'https://m.media-amazon.com/images/I/71J85N6vtAL.jpg', 'B0F9LSSSFF': 'https://m.media-amazon.com/images/I/71MmVA13raL._AC_US1000_.jpg', 'B0C7KVDKL2': 'https://m.media-amazon.com/images/I/717LcNoXgtL._AC_US1400_.jpg', 'B0FCF8MP31': 'https://m.media-amazon.com/images/I/61ELtfXLUBL._AC_SL1500_.jpg', 'B0CB6DFC8M': 'https://m.media-amazon.com/images/I/61GXNqerYDL._SY800_.jpg', 'B07V5QDS3K': 'https://m.media-amazon.com/images/I/81URtC6G1CL._AC_SL1500_.jpg', 'B07QC643DX': 'https://m.media-amazon.com/images/I/91-N8pTUkXL.jpg'}
+def amz_img(asin): return IMG_OVERRIDE.get(asin,f"https://m.media-amazon.com/images/P/{asin}.01._SCLZZZZZZZ_.jpg")
 def buy(asin): return f"https://www.amazon.com/dp/{asin}?tag={TAG}"
 # Products: real Amazon ASINs from search, image verified >8KB (not placeholder) 2026-12-21
 PRODUCTS=[
@@ -190,29 +194,215 @@ def _of_kind(name):
     if any(w in n for w in ['jean','pant','trouser','skirt','skort','legging','shorts','chino']): return 'bottom'
     if any(w in n for w in ['bag','tote','clutch','crossbody','earring','necklace','bracelet','watch','sunglass','hat','tissot','seiko','casio']): return 'accessory'
     return 'top'
-def _of_why(name,role,slug):
+# --- Varied first-person copy (2026-12-23 user rule) ---
+# No template opening line repeated piece after piece. Every piece/product
+# paragraph is seeded by slug+product+position and built from that product's
+# own colour, fabric, fit and role, so openings read like a person wrote
+# them for that item, not a form letter.
+import hashlib as _hashlib
+def _seeded(*parts):
+    return int(_hashlib.md5("|".join(str(p) for p in parts).encode()).hexdigest()[:12],16)
+def _pick(options,*parts):
+    return options[_seeded(*parts)%len(options)]
+_COLOURS=['dark green','navy blue','rose gold','black','white','beige','brown','teal','emerald','navy','gold','silver','pink','red','green','blue','cream','ivory','champagne','burgundy','lavender','yellow','magenta','turquoise','purple','grey','gray','tan','olive','coral','lilac','plum','rust','khaki','charcoal','maroon','blush','nude','orange','mint','peach']
+def _colour(name):
     n=name.lower()
-    fabric=('sequin/beaded finish catches party light and photographs with sparkle, so it suits evening events; it is not the pick for a daytime office dress code' if 'sequin' in n or 'bead' in n else
-      'satin sheen reads formal in photos and drapes over curves, but it shows creases, so steam it and avoid it for long seated travel' if 'satin' in n else
-      'lace gives coverage with texture, flattering for wedding-guest and church settings where a more covered look fits the dress code' if ' lace' in n or n.startswith('lace') else
-      'plaid flannel is warm, soft and forgiving through the waist, built for fall layering rather than formal events' if 'flannel' in n or 'plaid' in n else
-      'denim holds its shape through a full day and pairs with almost any top colour, which is why it anchors casual looks' if 'jean' in n or 'denim' in n else
-      'knit/sweater fabric traps warmth and skims rather than clings, comfortable for cooler seasons and long days' if 'sweater' in n or 'knit' in n else
-      'structured tailoring through the shoulders makes the whole look read polished, the fastest upgrade for work and smart-casual settings' if 'blazer' in n or 'suit' in n or 'sport coat' in n else
-      'a clean, versatile finish that lets the rest of the outfit carry colour and pattern')
-    fit=('midi length works for most heights and venues, showing the shoe without needing a floor-length hem' if 'midi' in n else
-      'floor/maxi length gives formal coverage and a longer line in photos, but petite readers should budget for hemming' if 'maxi' in n or 'floor' in n or 'gown' in n else
-      'high-rise waist defines the middle and stays put when sitting, better than low-rise for all-day comfort' if 'high rise' in n or 'high waist' in n else
-      'slim/tailored cut keeps the silhouette clean under a jacket, though very athletic builds may prefer a classic fit' if 'slim' in n or 'tailored' in n else
-      'oversized/relaxed fit gives movement and layering room, balanced here by a slimmer piece elsewhere in the look' if 'oversized' in n else
-      'the cut is chosen to balance the other pieces, not compete with them')
-    rolewhy={'main':'It is the piece the eye lands on first, so the rest of the outfit is kept quieter around it.',
-      'top':'As the top half it frames the face and sets the colour story for the whole look.',
-      'bottom':'As the bottom half it sets the leg line and decides whether the look reads casual or polished.',
-      'shoes':'Shoes decide comfort for the whole day: this pair matches the venue and hemline instead of fighting them.',
-      'accessory':('The jewellery adds light near the face; I keep it to one statement piece so it does not fight the neckline.' if any(w in n for w in ['earring','necklace','bracelet']) else 'The bag finishes the look and carries phone, cards and keys without a second bag.'),
-      'layer':'The layer adds structure and warmth so the outfit works across temperature changes.'}.get(role,'It completes the look.')
-    return f"I pick this piece because {fabric}; {fit}. {rolewhy} My honest limit: if this does not match your dress code or season, I would skip it rather than force the look."
+    for c in _COLOURS:
+        if c in n: return c
+    return ''
+def _type(name,role):
+    n=name.lower()
+    for t in ['blazer','sweater','sweatshirt','skirt','jeans','trousers','pants','shorts','leggings','dress','gown','jumpsuit','shirt','blouse','top','sandals','sandal','heels','heel','pumps','pump','sneakers','sneaker','loafers','loafer','boots','boot','shoes','shoe','tote','clutch','crossbody','bag','earrings','earring','necklace','bracelet','watch','tie','leg warmers','knee pads','workout set','swimsuit','bikini','hat','sunglasses','lipstick','serum','shampoo','conditioner','moisturizer','eyeliner','perfume','nail polish']:
+        if t in n: return {'sneakers':'pair of sneakers','shoes':'pair of shoes','earrings':'pair of earrings','sandals':'pair of sandals','heels':'pair of heels','pumps':'pair of pumps','loafers':'pair of loafers','boots':'pair of boots','jeans':'pair of jeans','trousers':'pair of trousers','pants':'pair of pants','shorts':'pair of shorts','leggings':'pair of leggings','leg warmers':'pair of leg warmers','knee pads':'pair of knee pads','sunglasses':'pair of sunglasses'}.get(t,t)
+    return {'main':'piece','top':'top','bottom':'bottom half','shoes':'shoes','accessory':'finishing piece','layer':'layer'}.get(role,'piece')
+def _feature(name):
+    """(feature noun phrase, benefit clause) from the product's own details."""
+    n=name.lower()
+    table=[
+      (('golf shoes','spikeless'),'the spikeless grip sole','it grips through the swing and still walks comfortably between holes, unlike fashion sneakers on wet grass'),
+      (('polo',),'the pique polo collar','it reads neat and club-appropriate while the knit breathes through a warm round'),
+      (('golf skirt','skort'),'the golf skirt shape','it gives swing room and coverage when you bend for the ball, and the length keeps it club-appropriate'),
+      (('skirt',),'the skirt shape','it defines the waist and moves around the legs, so the outfit feels dressed without trying hard'),
+      (('button-down','button down','oxford shirt','dress shirt'),'the button-front shirt cut','it tucks cleanly, takes a tie when needed, and looks deliberate with or without a jacket'),
+      (('shirt','blouse'),'the shirt cut','it frames the face with a collar or neckline and tucks or drapes cleanly over the bottom half'),
+      (('trouser','dress pant','chino'),'the tailored leg','it breaks cleanly over the shoe and makes the whole outfit look intentional'),
+      (('shorts',),'the shorts length','it shows enough leg for warm weather while staying appropriate for the setting'),
+      (('watch',),'the watch face','it finishes a dressed-up wrist and is the detail other people actually notice'),
+      (('sunglasses',),'the frame shape','it balances the face and finishes a summer outfit the way jewellery finishes an evening one'),
+      (('hat',),'the brim shape','it gives real shade and turns a simple outfit into a styled one in photos'),
+      (('sequin','beaded','beading'),'the sequin finish','it catches party light and photographs with sparkle, which is exactly what an evening look needs, though I would not wear it to a daytime office'),
+      (('satin','silk'),'the satin sheen','it reads formal in photos and drapes over curves instead of clinging, but it does show creases, so I would steam it and skip it for long seated travel'),
+      (('lace',),'the lace texture','it gives coverage with detail, which suits wedding-guest and church dress codes where a bare look would feel wrong'),
+      (('flannel','plaid'),'the plaid flannel','it is warm, soft and forgiving through the waist, made for fall layering rather than anything formal'),
+      (('denim','jean'),'the denim','it holds its shape through a full day and takes almost any top colour, which is why it anchors so many casual looks'),
+      (('ribbed knit','ribbed'),'the ribbed knit','it stretches where you need it and stays put where you do not, so it feels secure without digging in'),
+      (('sweater','knit','cardigan'),'the knit','it traps warmth and skims rather than clings, comfortable through cooler seasons and long days'),
+      (('blazer','sport coat'),'the structured shoulder line','it makes the whole look read polished in seconds, the fastest upgrade I know for work and smart-casual settings'),
+      (('pleated','pleats'),'the pleats','they move when you walk and catch light in photos, so a plain top suddenly looks like a styled outfit'),
+      (('floral',),'the floral print','it does the styling work on its own, so the rest of the outfit can stay quiet and simple'),
+      (('striped','stripe'),'the stripe','it adds pattern without colour chaos, and it photographs cleanly against plain bottoms'),
+      (('velvet',),'the velvet pile','it absorbs light instead of reflecting it, which reads rich and formal in evening photos'),
+      (('chiffon',),'the chiffon drape','it floats rather than sticks, which is what you want in a warm venue or on a dance floor'),
+      (('leather',),'the leather finish','it looks more expensive than fabric alternatives and wipes clean after a long day'),
+      (('suede',),'the suede texture','it softens a formal outfit just enough that it stops looking like a uniform'),
+      (('pearl',),'the pearl detail','it puts soft light near the face without the hard sparkle of crystals, so it suits daytime and evening alike'),
+      (('turquoise',),'the turquoise stone','that blue-green colour lifts black, white and navy outfits in a way plain gold never does'),
+      (('cropped',),'the cropped cut','it hits at the natural waist, so high-rise bottoms look longer in the leg and the proportions stay balanced'),
+      (('oversized','batwing'),'the oversized fit','it gives real movement and layering room, and I balance it with something slimmer elsewhere in the look'),
+      (('high rise','high-rise','high waist','high-waisted','high waisted'),'the high-rise waist','it defines the middle and stays put when you sit, which low-rise cuts rarely manage all day'),
+      (('midi',),'the midi length','it works for most heights and venues, showing the shoe without needing a floor-length hem'),
+      (('maxi','floor length','floor-length'),'the floor length','it gives formal coverage and a longer line in photos, though petite readers should budget for hemming'),
+      (('slim fit','slim-fit','skinny'),'the slim cut','it keeps the silhouette clean under a jacket, though very athletic builds may prefer a classic fit'),
+      (('sleeveless','spaghetti strap'),'the sleeveless cut','it keeps shoulders bare for warm venues and lets jewellery or a light layer change the mood'),
+      (('long sleeve',),'the long sleeves','they give coverage for cooler rooms and air-conditioning without needing another layer'),
+      (('pockets',),'the pockets','they are the detail you actually use all day, phone in hand instead of hunting through a bag'),
+      (('tie',),'the tie and pocket square pairing','matching them takes the guesswork out of formal dressing, and the slim width suits narrow lapels'),
+      (('earring','necklace','bracelet'),'the jewellery finish','it adds light near the face, and I keep it to one statement piece so it does not fight the neckline'),
+      (('tote','clutch','crossbody','bag'),'the bag shape','it finishes the look and carries phone, cards and keys without needing a second bag'),
+      (('sneaker',),'the cushioned sole','it is made for real walking, so the outfit survives a full day instead of just the photos'),
+      (('sandal','heel','pump','slingback','mule'),'the heel shape','it lifts the hemline and posture for formal settings, and the strap placement decides whether you last the evening'),
+      (('loafer','flat'),'the flat profile','it keeps the outfit grounded and walkable, which matters more than an extra inch of heel by hour three'),
+      (('workout','sports bra'),'the stretch support','it stays secure through movement and training instead of shifting every time you bend or climb'),
+      (('leg warmer',),'the ribbed leg warmer knit','it keeps calves warm through warm-ups and floorwork, then scrunches down when you do not need it'),
+      (('knee pad',),'the padded grip front','it protects knees on floorwork and grips instead of sliding, which plain fabric pads do not'),
+      (('sweatshirt','hoodie'),'the fleece-backed sweatshirt fabric','it is the cosy layer you reach for on cold mornings, and the print keeps it from looking plain'),
+      (('gown','dress'),'the silhouette','it is the piece the eye lands on first, so I keep everything around it quieter'),
+    ]
+    for keys,feat,benefit in table:
+        if any(k in n for k in keys): return feat,benefit
+    return 'the clean, versatile finish','it lets the rest of the outfit carry colour and pattern instead of competing with it'
+def _of_why(name,role,slug,seed=0,context=''):
+    colour=_colour(name); typ=_type(name,role); feat,benefit=_feature(name)
+    colour_phrase=f"the {colour} tone" if colour else "the colour"
+    role_phrase={'main':'the main piece','top':'the top half','bottom':'the bottom half','shoes':'the shoes','accessory':'the finishing touch','layer':'the layer'}.get(role,'this piece')
+    ctx_colour=_colour(context) if context and context!=name else ''
+    ctx_type=_type(context,'main') if context and context!=name else ''
+    pair_options=[f"next to the {ctx_colour} {ctx_type}".strip(),f"against the {ctx_colour} {ctx_type}".strip(),f"with the {ctx_colour} {ctx_type} doing the talking".strip(),f"beside the {ctx_colour} {ctx_type}".strip()] if ctx_type else ["in this look","in this combination","with the rest of this outfit","as styled here"]
+    pair=_pick(pair_options,slug,name,seed,context,'pair')
+    occ_map=[('workplace','on a work morning'),('wedding','for a wedding guest look'),('christmas','for a Christmas party'),('holiday','for holiday photos'),('thanksgiving','for Thanksgiving dinner'),('date-night','for date night'),('golf','on the golf course'),('teens','for a teen party look'),('fall','on a crisp fall day'),('spring','on a spring day'),('summer','on a warm summer day'),('party','for party photos'),('dinner','for a dinner out'),('casual','for an easy casual day'),('pole','for pole class'),('men','for a dressed-up mens look')]
+    occ=next((v for k,v in occ_map if k in slug),'for this occasion')
+    openings=[
+      f"What sold me on this {typ} {pair} is {feat}: {benefit}.",
+      f"For {role_phrase}, I wanted {feat}, and this one delivers — {benefit}.",
+      f"{feat[0].upper()+feat[1:]} is the whole reason this {typ} is in the outfit. {benefit[0].upper()+benefit[1:]}.",
+      f"I keep coming back to {feat} {occ}; {benefit}.",
+      f"Colour first: {colour_phrase} sets the mood of the look, and {feat} keeps it practical — {benefit}.",
+      f"If {role_phrase} does not work, the outfit falls apart, so I chose this for {feat}. {benefit[0].upper()+benefit[1:]}.",
+      f"Honestly, {feat} is doing the heavy lifting {pair}: {benefit}.",
+      f"This is the {typ} I would reach for when I want {feat} without overthinking the rest — {benefit}.",
+      f"Look at {feat} {occ} before anything else. That is why it earns its place: {benefit}.",
+      f"My eye went straight to {feat}. {benefit[0].upper()+benefit[1:]}, and that is the difference between dressed and styled.",
+      f"I did not add this {typ} to fill a gap; {feat} is a deliberate choice, because {benefit}.",
+      f"Between similar options, {feat} is what tipped it for me — {benefit}.",
+      f"Start with {feat} {pair} and the rest of the outfit gets easier: {benefit}.",
+      f"The detail that matters on this {typ} is {feat}. {benefit[0].upper()+benefit[1:]}.",
+      f"I would defend this pick on {feat} alone. {benefit[0].upper()+benefit[1:]}.",
+      f"When I picture wearing this look {occ}, {feat} is what I notice first, and {benefit}.",
+      f"Not every {typ} earns a spot in a complete outfit, but {feat} puts this one in: {benefit}.",
+      f"Here is my thinking on {role_phrase} {pair}: {feat} first, everything else second, because {benefit}.",
+      f"{colour_phrase[0].upper()+colour_phrase[1:]} caught my eye, then {feat} convinced me — {benefit}.",
+      f"If you only check one thing on this {typ}, check {feat}. {benefit[0].upper()+benefit[1:]}.",
+      f"I chose this over plainer options for {feat}; {benefit}.",
+      f"There is a reason {feat} keeps showing up in outfits I like {occ}: {benefit}.",
+      f"For me this {typ} lives or dies on {feat}, and it lives — {benefit}.",
+      f"Picture this outfit {pair} without {feat} and it goes flat. With it, {benefit}.",
+      f"My shortlist rule for {role_phrase} is simple, and this passes it on {feat}: {benefit}.",
+      f"What I would tell a friend about this {typ} {occ} is to notice {feat}, because {benefit}.",
+      f"This one made the cut on {feat}, not on looks alone — {benefit}.",
+      f"I am picky about {role_phrase} {pair}, and {feat} is exactly what I was looking for: {benefit}.",
+      f"Zoom in on {feat} {occ} and you will see why I picked it. {benefit[0].upper()+benefit[1:]}.",
+    ]
+    middles={
+      'main':["Everything else in the look is kept quieter so this can lead.","I would build the shoes and bag around it, not the other way round.","It photographs as the focal point, which is what a main piece should do.","Keep jewellery simple with it and the outfit stays balanced."],
+      'top':["It frames the face and sets the colour story for everything below it.","Worn with the bottom half here, the proportions stay clean in photos.","It is close to the face, so its colour does more work than any other piece.","I would keep necklaces light with it so the neckline stays the focus."],
+      'bottom':["It sets the leg line and decides whether the look reads casual or polished.","The hemline is what makes the shoe choice work, so check length against your height.","Sitting, walking and stairs are the real test for a bottom half, and this cut passes them.","It anchors the outfit while the top half carries the colour."],
+      'shoes':["Shoes decide whether you enjoy the day or count the hours, so comfort was not negotiable here.","The shape matches the hemline instead of fighting it, which is where outfits usually go wrong.","I would break them in at home first, as with any shoe you plan to wear all day.","They finish the leg line cleanly in full-length photos."],
+      'accessory':["One statement at a time is my rule, and this is the one I would keep.","It is a small piece that changes how finished the whole outfit looks.","I would rather have one right accessory than three that compete.","It ties the colours together without adding another pattern."],
+      'layer':["It adds structure and warmth so the outfit survives temperature changes.","Take it off and the look still works, which is how a layer should behave.","It is the piece that makes the outfit office-appropriate when it needs to be."],
+    }
+    closers=[
+      "If it does not match your dress code or season, I would skip it rather than force the look.",
+      "My only caution: check the size chart against your own measurements before ordering.",
+      "If your priority is the opposite of what it does well, choose a different piece and do not force it.",
+      "I would try it on with the full outfit, shoes included, before deciding.",
+      "It suits readers who want the look to work in real life, not just in the product photo.",
+      "Order early enough that an exchange is still possible if the fit is off.",
+      "That trade-off is worth it for the occasions this outfit is built for.",
+      "If the colour fights everything else in your wardrobe, that is your sign to pass.",
+      "I would rather explain that limit honestly than pretend it suits everyone.",
+      "Check current sizes and colours on Amazon, because options change faster than guides do.",
+      "For the right occasion, though, I would wear it exactly as styled here.",
+      "It is not trying to do everything, and that focus is why it works.",
+    ]
+    opening=_pick(openings,slug,name,seed,'open')
+    middle=_pick(middles.get(role,middles['main']),slug,name,seed,'mid')
+    closer=_pick(closers,slug,name,seed,'close')
+    return f"{opening} {middle} {closer}"
+def _outfit_intro(note,slug,name,seed):
+    tails=[
+      "I am treating this as one complete outfit, not separate items counted on their own, and below I explain why each piece earns its place.",
+      "Wear the pieces together as styled here; the colour and formality matching is the whole point.",
+      "This is a full look from top to shoes, so judge it as an outfit, not as single items.",
+      "I matched these pieces for colour, comfort and dress code, and each one has a job to do below.",
+      "Think of it as a ready-made look: every piece was chosen to work with the others.",
+      "Below I walk through each piece in first person, including where I would not wear it.",
+      "The pieces are meant to be worn together, and I will tell you honestly what each one adds.",
+      "One outfit, head to toe. Here is why I put these exact pieces together.",
+    ]
+    return f"{note} {_pick(tails,slug,name,seed,'intro')}"
+def _styling_note(slug,name,seed):
+    notes=[
+      "Try the full look on together, shoes included, and photograph it front and side before you decide.",
+      "If one piece fights the others for attention, quieten the accessory first, not the main piece.",
+      "Check the outfit sitting down as well as standing; that is where hems and waistbands tell the truth.",
+      "Steam or press the pieces the night before, because creases show under flash and in daylight.",
+      "Walk around in the shoes at home first. An outfit you cannot walk in is a costume.",
+      "Look at the back view in a mirror too; it is the angle guests see and shoppers forget.",
+      "Keep hair and jewellery simple the first time you wear it, then add one statement if it needs it.",
+      "If the colours look right in daylight, they will look right in photos. Check by a window.",
+    ]
+    return _pick(notes,slug,name,seed,'style')
+def _prod_paras(name,note,like,mid,tail,hl,cur,slug,seed):
+    firsts=[
+      f"{note} What puts it on my shortlist is that {like}.",
+      f"{note} I would open this one early in the list because {like}.",
+      f"{note} The detail I keep coming back to is simple: {like}.",
+      f"{note} Between similar options, this is the one I would compare first, since {like}.",
+      f"{note} My reason for including it is not the photo; it is that {like}.",
+      f"{note} If you are shortlisting, start here and work outwards, because {like}.",
+      f"{note} I included it for one clear strength: {like}.",
+      f"{note} What I like, honestly, is that {like}.",
+      f"{note} This earns its place because {like}, and that matters more than trends.",
+      f"{note} Picture it in your actual routine and the appeal is obvious: {like}.",
+      f"{note} I would defend this pick on one point alone — {like}.",
+      f"{note} Not every option in this category does this, but {like}.",
+      f"{note} The practical case is strong here: {like}.",
+      f"{note} If I had to explain this pick to a friend, I would say {like}.",
+      f"{note} It made my list because {like}, full stop.",
+      f"{note} Look past the listing photo and the reason is clear: {like}.",
+    ]
+    takes=[
+      "I would choose it when that strength matches your main need, and skip it if your priority is the opposite.",
+      "That is the trade-off to weigh; if it lines up with your problem, it is an easy yes.",
+      "If that strength is not what you are shopping for, a different pick below will suit you better.",
+      "My honest limit is the same as always: check sizing or shade against yourself, not the model photo.",
+      "Order it only after confirming the delivery date and return window work for your event.",
+      "I would rather you buy the right option once than the prettiest photo twice.",
+      "For the right reader this is exactly right; for everyone else, keep scrolling.",
+      "That is why it is here, and also why it will not be right for absolutely everyone.",
+    ]
+    seconds=[
+      f"The {hl.lower()} is what matches this guide, and I would check current {cur} on Amazon before ordering because options change.",
+      f"Before ordering, I would confirm the current {cur} on Amazon; listings change faster than any guide.",
+      f"My checklist before buying would be current {cur}, the delivery date, and the return window.",
+      f"If the {cur} options on Amazon still include the one you need, this stays on my shortlist.",
+      f"Check the {cur} on the listing first, because that is where these picks usually succeed or fail.",
+      f"I would verify {cur} and read the newest reviews for fit notes before committing.",
+    ]
+    first=_pick(firsts,slug,name,seed,'p1')
+    take=_pick(takes,slug,name,seed,'take')
+    second=_pick(seconds,slug,name,seed,'p2')
+    return f"{first} {take} {mid}{tail}.", second
 def outfit_name(name,i):
     return f"Complete Outfit {i+1}: {name}"
 def outfit_reviews(slug,kw):
@@ -263,17 +453,26 @@ def outfit_reviews(slug,kw):
         # Per-piece alternating rows (user order 2026-12-23): Top image
         # left/content right, Bottom image right/content left, Shoes left,
         # Accessory right; pattern repeats in every outfit heading.
-        rows="".join(
+        _used=getattr(outfit_reviews,'_used',None)
+        if _used is None or getattr(outfit_reviews,'_slug',None)!=slug:
+            _used=set(); outfit_reviews._used=_used; outfit_reviews._slug=slug
+        _row_list=[]
+        for j,(r,nm,a,role) in enumerate(pieces):
+            _why=_of_why(nm,role,slug,i*10+j,name); _try=0
+            while _why.split('. ')[0] in _used and _try<60:
+                _try+=1; _why=_of_why(nm,role,slug,i*10+j+1000*_try,name)
+            _used.add(_why.split('. ')[0])
+            _row_list.append(
             f'<div class="piece-row{" flip" if j%2 else ""}">'
             f'<a class="piece-img" href="{buy(a)}" target="_blank" rel="nofollow sponsored noopener"><img src="{amz_img(a)}" alt="{html.escape(nm)}" loading="lazy"></a>'
             f'<div class="piece-body"><h4>{r}: <a class="inline" href="{buy(a)}" target="_blank" rel="nofollow sponsored noopener">{html.escape(nm)}</a></h4>'
-            f'<p>{_of_why(nm,role,slug)}</p>'
-            f'<p><a class="btn small" href="{buy(a)}" target="_blank" rel="nofollow sponsored noopener">Check Price on Amazon</a></p></div></div>'
-            for j,(r,nm,a,role) in enumerate(pieces))
+            f'<p>{_why}</p>'
+            f'<p><a class="btn small" href="{buy(a)}" target="_blank" rel="nofollow sponsored noopener">Check Price on Amazon</a></p></div></div>')
+        rows="".join(_row_list)
         out+=f"""<h3 id="p{i+1}">{i+1}. {html.escape(outfit_name(name,i))}</h3>
-<p class="outfit-intro">{note} I recommend this as one complete outfit, not separate items counted on their own. I would wear these pieces together because I have matched them for colour, formality and comfort, and below I explain why each piece earns its place, who it suits, and where I would not wear it.</p>
+<p class="outfit-intro">{_outfit_intro(note,slug,name,i)}</p>
 {rows}
-<p class="outfit-note"><b>My styling note:</b> I would try the full look on together, including shoes, and photograph it front and side. If one piece fights the others for attention, quieten the accessory first, not the main piece.</p>"""
+<p class="outfit-note"><b>My styling note:</b> {_styling_note(slug,name,i)}</p>"""
     return out
 
 def product_reviews(slug,kw,cat="Wear Outfits"):
@@ -394,8 +593,8 @@ def product_reviews(slug,kw,cat="Wear Outfits"):
     for i,(name,asin,note,*_img) in enumerate(PRODUCTS_BY_SLUG[slug]):
         out+=f"""<h3 id="p{i+1}">{i+1}. {html.escape(name)}</h3>
 <div class="prod-review{" flip" if i%2 else ""}"><a href="{buy(asin)}" target="_blank" rel="nofollow sponsored noopener"><img src="{_img[0] if _img else amz_img(asin)}" alt="{html.escape(name)}" loading="lazy"></a>
-<div><p>{note} I recommend this pick because {likes[i%len(likes)]}. My honest take: I would choose it when that strength matches your need, and I would skip it if your priority is the opposite. {mid}{tail}.</p>
-<p><b>Why I picked it:</b> {note} I chose it for {hl.lower()} that matches this guide, and I would check current {cur} on Amazon before ordering because options change.</p>
+<div><p>{_prod_paras(name,note,likes[i%len(likes)],mid,tail,hl,cur,slug,i)[0]}</p>
+<p>{_prod_paras(name,note,likes[i%len(likes)],mid,tail,hl,cur,slug,i)[1]}</p>
 {f'<p><b>Negatives to know:</b> {REAL_LIMITATIONS[slug][i]}</p>' if slug in REAL_LIMITATIONS and i<len(REAL_LIMITATIONS[slug]) and REAL_LIMITATIONS[slug][i] else ''}
 <p><a class="btn small" href="{buy(asin)}" target="_blank" rel="nofollow sponsored noopener">Check Price on Amazon</a></p></div></div>"""
     return out
