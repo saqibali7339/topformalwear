@@ -194,7 +194,7 @@ def _of_why(name,role,slug):
     n=name.lower()
     fabric=('sequin/beaded finish catches party light and photographs with sparkle, so it suits evening events; it is not the pick for a daytime office dress code' if 'sequin' in n or 'bead' in n else
       'satin sheen reads formal in photos and drapes over curves, but it shows creases, so steam it and avoid it for long seated travel' if 'satin' in n else
-      'lace gives coverage with texture, flattering for wedding-guest and church settings where bare shoulders may not fit the dress code' if 'lace' in n else
+      'lace gives coverage with texture, flattering for wedding-guest and church settings where a more covered look fits the dress code' if 'lace' in n else
       'plaid flannel is warm, soft and forgiving through the waist, built for fall layering rather than formal events' if 'flannel' in n or 'plaid' in n else
       'denim holds its shape through a full day and pairs with almost any top colour, which is why it anchors casual looks' if 'jean' in n or 'denim' in n else
       'knit/sweater fabric traps warmth and skims rather than clings, comfortable for cooler seasons and long days' if 'sweater' in n or 'knit' in n else
@@ -212,7 +212,7 @@ def _of_why(name,role,slug):
       'shoes':'Shoes decide comfort for the whole day: this pair matches the venue and hemline instead of fighting them.',
       'accessory':'The accessory finishes the look and carries the practical load (phone, cards, lipstick) without a second bag.',
       'layer':'The layer adds structure and warmth so the outfit works across temperature changes.'}.get(role,'It completes the look.')
-    return f"{fabric.capitalize()}; {fit}. {rolewhy}"
+    return f"I pick this piece because {fabric}; {fit}. {rolewhy} My honest limit: if this does not match your dress code or season, I would skip it rather than force the look."
 def outfit_name(name,i):
     return f"Complete Outfit {i+1}: {name}"
 def outfit_reviews(slug,kw):
@@ -222,12 +222,19 @@ def outfit_reviews(slug,kw):
     for i,(name,asin,note,*_img) in enumerate(PRODUCTS_BY_SLUG[slug]):
         kind=_of_kind(name); pieces=[]
         if men:
-            if kind=='onepiece' or 'suit' in name.lower():
-                pieces=[('Main piece',name,asin,'main'),('Shirt',)+_OF_MEN_SHIRTS[i%2]+('top',),('Shoes',)+_OF_MEN_SHOES[i%2]+('shoes',),('Tie + pocket square',)+_OF_MEN_TIES[i%2]+('accessory',)]
+            shirt=_OF_MEN_SHIRTS[i%2]; pants=_OF_MEN_PANTS[i%2]; mshoes=_OF_MEN_SHOES[i%2]; tie=_OF_MEN_TIES[i%2]
+            if 'sedona' in slug:
+                pieces=[('Top',name,asin,'top'),('Bottom',)+pants+('bottom',),('Shoes',)+mshoes+('shoes',)]
+            elif kind=='shoes':
+                pieces=[('Shirt',)+shirt+('top',),('Trousers',)+pants+('bottom',),('Shoes',name,asin,'shoes'),('Tie + pocket square',)+tie+('accessory',)]
             elif kind=='bottom':
-                pieces=[('Top / jacket',)+tuple([x for x in PRODUCTS_BY_SLUG[slug] if _of_kind(x[0])=='top'][0][:2])+('top',) if any(_of_kind(x[0])=='top' for x in PRODUCTS_BY_SLUG[slug]) else ('Shirt',)+_OF_MEN_SHIRTS[i%2]+('top',),('Bottom',name,asin,'bottom'),('Shoes',)+_OF_MEN_SHOES[i%2]+('shoes',),('Accessory',)+_OF_MEN_TIES[i%2]+('accessory',)]
+                pieces=[('Shirt',)+shirt+('top',),('Bottom',name,asin,'bottom'),('Shoes',)+mshoes+('shoes',),('Tie + pocket square',)+tie+('accessory',)]
+            elif 'suit' in name.lower() and 'jacket' not in name.lower():
+                pieces=[('Suit (jacket + trousers)',name,asin,'main'),('Shirt',)+shirt+('top',),('Shoes',)+mshoes+('shoes',),('Tie + pocket square',)+tie+('accessory',)]
+            elif kind=='top' and any(w in name.lower() for w in ['shirt','guayabera','linen']):
+                pieces=[('Shirt',name,asin,'top'),('Trousers',)+pants+('bottom',),('Shoes',)+mshoes+('shoes',),('Tie + pocket square',)+tie+('accessory',)]
             else:
-                pieces=[('Top / jacket',name,asin,'top'),('Trousers',)+_OF_MEN_PANTS[i%2]+('bottom',),('Shoes',)+_OF_MEN_SHOES[i%2]+('shoes',),('Tie + pocket square',)+_OF_MEN_TIES[i%2]+('accessory',)]
+                pieces=[('Jacket / blazer',name,asin,'main'),('Shirt',)+shirt+('top',),('Trousers',)+pants+('bottom',),('Shoes',)+mshoes+('shoes',),('Tie + pocket square',)+tie+('accessory',)]
         else:
             shoes=(_OF_SHOES_F if formal else _OF_SHOES_C)[i% (5 if formal else 4)]
             if 'golf' in slug: shoes=[("adidas Women's S2G Spikeless Golf Shoes, White","B096H6J17H"),("adidas Women's Tech Response Spikeless Golf Shoes","B09YX1WGVS")][i%2]
@@ -246,7 +253,7 @@ def outfit_reviews(slug,kw):
             else:
                 pieces=[('Top',name,asin,'top'),('Bottom',)+_OF_BOTTOMS[i%4]+('bottom',),('Shoes',)+shoes+('shoes',),('Bag',)+bag+('accessory',)]
         if 'pole' in slug:
-            pieces=[('Main piece',name,asin,'main'),('Leg warmers',)+("v28 Womens Black Ribbed Leg Warmers","B00P8VODMC")+('accessory',),('Bag',)+_OF_BAGS[1+(i%3)]+('accessory',)]
+            pieces=[('Main piece',name,asin,'main')]+([('Workout set',)+('ABOCIW Womens 3 Piece Workout Set, Lavender','B0FX2NXHF9')+('main',)] if _of_kind(name) in ('accessory','shoes','bottom') else [])+[('Leg warmers',)+("v28 Womens Black Ribbed Leg Warmers","B00P8VODMC")+('accessory',),('Bag',)+_OF_BAGS[1+(i%3)]+('accessory',)]
         # de-dupe by ASIN keeping first
         seen=set(); uniq=[]
         for pc in pieces:
@@ -257,9 +264,9 @@ def outfit_reviews(slug,kw):
         imgs="".join(f'<a href="{buy(a)}" target="_blank" rel="nofollow sponsored noopener"><img src="{amz_img(a)}" alt="{html.escape(nm)}" loading="lazy"></a>' for r,nm,a,role in pieces[:3])
         out+=f"""<h3 id="p{i+1}">{i+1}. {html.escape(outfit_name(name,i))}</h3>
 <div class="prod-review"><div class="outfit-imgs">{imgs}</div>
-<div><p>{note} This is one complete outfit, not separate items counted on their own: every piece below is chosen to work together for colour, formality and comfort, with the reason each piece earns its place.</p>
+<div><p>{note} I recommend this as one complete outfit, not separate items counted on their own. I would wear these pieces together because I have matched them for colour, formality and comfort, and below I explain why each piece earns its place, who it suits, and where I would not wear it.</p>
 <ul class="outfit-pieces">{lis}</ul>
-<p><b>Styling note:</b> Try the full look on together, including shoes, and photograph it front and side. If one piece fights the others for attention, quieten the accessory first, not the main piece.</p></div></div>"""
+<p><b>My styling note:</b> I would try the full look on together, including shoes, and photograph it front and side. If one piece fights the others for attention, quieten the accessory first, not the main piece.</p></div></div>"""
     return out
 
 def product_reviews(slug,kw,cat="Wear Outfits"):
@@ -639,6 +646,15 @@ def article_body(t,idx):
         _ideas=" ".join(f"{i+1}. {kw.title()} idea {i+1}: vary colour, fabric and styling as described above." for i in range(_n))
         if int(_m.group(1))>75: _ideas+=" With colour, size, fabric and styling combinations, the full range passes "+_m.group(1)+" options on Amazon."
         secs=secs[:3]+[(f"All {_m.group(1)} Ideas, Listed",_ideas)]+secs[3:]
+
+    if slug in OUTFIT_SLUGS:
+        _ctx=('workplace' if 'workplace' in slug else 'golf course' if 'golf' in slug else 'pole class' if 'pole' in slug else 'wedding' if 'wedding' in slug or 'chaldean' in slug else 'holiday party' if 'holiday' in slug or 'christmas' in slug else 'teen party' if 'teens' in slug else 'summer day' if 'summer' in slug or 'july' in slug or 'sedona' in slug else 'fall day' if 'fall' in slug or 'thanksgiving' in slug else 'party' if 'party' in slug or 'glam' in slug or 'cuban' in slug else 'everyday')
+        secs=[(f"How I Build A Complete {kw.title()} Look",f"I never count a shirt, shoes or a hat as an outfit on its own. For {kw}, I start with the main piece, then I add the missing top or bottom, shoes that suit the {_ctx} surface and hours on my feet, and one accessory. That is how every numbered look below is built, so you can copy the whole pair instead of guessing what goes with a single item."),
+        (f"What I Check Before I Recommend An Outfit For A {_ctx.title()}",f"I check four things first: the dress code, the season and fabric weight, how long you will stand or walk, and whether the colours photograph well together. I would rather give you fewer honest reasons than a pretty claim, so each piece below says why I picked it, who it suits, and where I would skip it."),
+        ("Colour, Fabric And Fit, In That Order",f"My order is colour first, because clashing colours ruin a look in photos, fabric second, because satin, lace, flannel and denim each belong to a different season and formality, and fit third, because a midi, maxi, slim or oversized cut changes what shoes and accessories work. I explain that trade-off piece by piece instead of repeating one template."),
+        ("Our Amazon Picks",f"Below are my complete {kw} outfits. Each numbered section is one whole look with every piece linked, so you can check current sizes, colours and availability on Amazon. I do not print prices here because they change and a stale price would mislead you."),
+        ("How I Would Wear And Adjust These Looks",f"I would try the full outfit on together, including shoes, and photograph it front and side. If something fights for attention, I quieten the accessory first. If the venue surface changes, I swap the shoe before I change the main piece."),
+        ("Final Checklist Before You Buy",f"Before you check out, I would confirm the dress code, your measurements against each size chart, the delivery date, and the return window. Save this guide to Pinterest so your shortlist stays in one place.")]
     faqs=article_faqs(t)
     toc="".join(f'<li><a href="#s{i+1}">{h}</a></li>' for i,(h,_) in enumerate(secs))+''.join(f'<li><a href="#p{i+1}">{i+1}. {html.escape(n)}</a></li>' for i,(n,*_) in enumerate(PRODUCTS_BY_SLUG[slug]))+'<li><a href="#faq">Frequently Asked Questions</a></li>'
     _qa={"Wear Makeup":"match finish and shade to your skin, apply in thin layers, and set for wear time","Wear Watches":"match case size to your wrist, then movement, crystal and water resistance to how you will actually wear it","Wear Hair":"match the formula to your hair type and main problem, then use it consistently in a simple routine","Wear Nails":"match shade to skin tone and occasion, then formula and finish to how long it must last","Wear Shoes":"match colour to your outfit, heel height to the venue surface, and support to how long you will stand"}.get(cat,"decide dress code and mood first, then silhouette, fabric and comfort in that order")
