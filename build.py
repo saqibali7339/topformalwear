@@ -142,7 +142,7 @@ def head(title,desc,path,pre,image=None,article=False,extra=None,crumbs=None,noi
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{html.escape(title)}"><meta name="twitter:description" content="{html.escape(desc)}"><meta name="twitter:image" content="{og}"><link rel="icon" href="{pre}assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{pre}assets/style.css?v=7">{ga}<script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":graph})}</script></head><body>
+<link rel="stylesheet" href="{pre}assets/style.css?v=7">{ga}<script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":graph})}</script><script async src="https://news.google.com/swg/js/v1/publisher.js"></script></head><body>
 <div class="cursor"></div><header><a class="logo" href="{pre if pre else './'}">Top <em>Formal</em> Wear</a>
 <button class="burger" aria-label="Menu">&#9776;</button><nav>
 <a href="{pre if pre else './'}">Home</a>
@@ -159,7 +159,7 @@ def foot(pre):
 <div><p class="foot-h">Explore</p><ul><li><a href="{pre if pre else './'}">Home</a></li><li><a href="{pre}blog/">All Articles</a></li>
 <li><a href="{pre}about/">About Us</a></li><li><a href="{pre}privacy-policy/">Privacy Policy</a></li><li><a href="{pre}terms-of-service/">Terms of Service</a></li><li><a href="{PINTEREST}" target="_blank" rel="noopener">Pinterest Boards</a></li></ul></div></div>
 <div class="foot-bottom"><span>&copy; 2026 {BRAND} &middot; {DOMAIN}</span>
-<span>As an Amazon Associate we earn from qualifying purchases.</span></div></div></footer>
+<span>As an Amazon Associate we earn from qualifying purchases.</span></div></div><div style="display:flex;justify-content:center;padding:20px 16px 8px"><div google-favorites-btn data-theme="dark"></div></div></footer>
 <script src="{pre}assets/main.js?v=2"></script></body></html>"""
 def carousel(slug):
     assert slug in PRODUCTS_BY_SLUG, f'No matching products for {slug}'
